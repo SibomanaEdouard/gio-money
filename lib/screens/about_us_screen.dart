@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../widgets/about_us_footer.dart';
 import '../widgets/logo_widget.dart';
+import '../widgets/language_selector.dart';
 
 class AboutUsScreen extends StatelessWidget {
   const AboutUsScreen({super.key});
@@ -68,19 +69,30 @@ class AboutUsScreen extends StatelessWidget {
       width: double.infinity,
       height: 200,
       decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF1E3A8A), Color(0xFF3B82F6)],
+        image: DecorationImage(
+          image: AssetImage('assets/images/building_hero.jpg'),
+          fit: BoxFit.cover,
         ),
       ),
-      child: const Center(
-        child: Text(
-          'About Us',
-          style: TextStyle(
-            fontSize: 32,
-            fontWeight: FontWeight.bold,
-            color: Colors.white,
+      child: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Colors.black.withOpacity(0.3),
+              Colors.black.withOpacity(0.6),
+            ],
+          ),
+        ),
+        child: const Center(
+          child: Text(
+            'About Us',
+            style: TextStyle(
+              fontSize: 48,
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+            ),
           ),
         ),
       ),
@@ -96,14 +108,14 @@ class AboutUsScreen extends StatelessWidget {
           Container(
             width: 50,
             height: 3,
-            color: const Color(0xFF3B82F6),
+            color: const Color(0xFF00A3F5),
           ),
           const SizedBox(height: 10),
           const Text(
             'About Us',
             style: TextStyle(
               fontSize: 16,
-              color: Color(0xFF3B82F6),
+              color: Color(0xFF00A3F5),
             ),
           ),
           const SizedBox(height: 10),
@@ -112,7 +124,7 @@ class AboutUsScreen extends StatelessWidget {
             style: TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF1E3A8A),
+              color: Color(0xFF14233D),
             ),
           ),
           const SizedBox(height: 30),
@@ -158,7 +170,7 @@ class AboutUsScreen extends StatelessWidget {
           width: 50,
           height: 50,
           decoration: BoxDecoration(
-            color: const Color(0xFF3B82F6),
+            color: const Color(0xFF00A3F5),
             borderRadius: BorderRadius.circular(8),
           ),
           child: Icon(
@@ -177,7 +189,7 @@ class AboutUsScreen extends StatelessWidget {
                 style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF1E3A8A),
+                  color: Color(0xFF14233D),
                 ),
               ),
               const SizedBox(height: 8),
@@ -200,7 +212,7 @@ class AboutUsScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: const BoxDecoration(
-        color: Color(0xFF3B82F6),
+        color: Color(0xFF00A3F5),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -220,7 +232,7 @@ class AboutUsScreen extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           const Text(
-            'We make your Life comfortable with our services.',
+            'We make your life comfortable with our services.',
             style: TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.bold,
@@ -287,7 +299,7 @@ class AboutUsScreen extends StatelessWidget {
             width: 50,
             height: 50,
             decoration: BoxDecoration(
-              color: const Color(0xFF3B82F6),
+              color: const Color(0xFF00A3F5),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Icon(
@@ -306,7 +318,7 @@ class AboutUsScreen extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF1E3A8A),
+                    color: Color(0xFF14233D),
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -329,8 +341,8 @@ class AboutUsScreen extends StatelessWidget {
   Widget _buildStatisticsSection() {
     return Container(
       padding: const EdgeInsets.all(20),
-      decoration: const BoxDecoration(
-        color: Color(0xFF3B82F6),
+      decoration: BoxDecoration(
+        color: const Color(0xFF00A3F5).withOpacity(0.08),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -338,17 +350,17 @@ class AboutUsScreen extends StatelessWidget {
           const Text(
             'We provide our banking services all over the world',
             style: TextStyle(
-              fontSize: 20,
+              fontSize: 28,
               fontWeight: FontWeight.bold,
-              color: Colors.white,
+              color: Color(0xFF14233D),
             ),
           ),
           const SizedBox(height: 10),
           const Text(
-            'Gio.Money is a secure and robust e-banking system and is popular all over the world nowadays. We offer the best rates, rates & good jobs to our employees and clients.',
+            'Gio Money is a secure and robust e-Banking system getting popular all over the world nowadays. We offer the best FDR, DPS & Loan plans to our account holders',
             style: TextStyle(
-              fontSize: 14,
-              color: Colors.white70,
+              fontSize: 16,
+              color: Colors.grey,
             ),
           ),
           const SizedBox(height: 30),
@@ -418,7 +430,7 @@ class AboutUsScreen extends StatelessWidget {
         Icon(
           icon,
           size: 40,
-          color: const Color(0xFF3B82F6),
+          color: const Color(0xFF00A3F5),
         ),
         const SizedBox(height: 10),
         Text(
@@ -426,7 +438,7 @@ class AboutUsScreen extends StatelessWidget {
           style: const TextStyle(
             fontSize: 24,
             fontWeight: FontWeight.bold,
-            color: Color(0xFF1E3A8A),
+            color: Color(0xFF14233D),
           ),
         ),
         Text(
@@ -444,67 +456,89 @@ class AboutUsScreen extends StatelessWidget {
   Widget _buildTestimonialsSection() {
     return Container(
       padding: const EdgeInsets.all(20),
-      decoration: const BoxDecoration(
-        color: Color(0xFF1E3A8A),
+      child: Column(
+        children: [
+          _buildReviewCard(
+            'I had opened an account 5 years ago, I feel safe keeping my funds in Gio Money . Their Deposit schemes plans are really helpful.',
+            'Adam Gilly',
+            'CTO, UYT',
+          ),
+          const SizedBox(height: 16),
+          _buildReviewCard(
+            'The is just awesome, best quality service ever I had. You can trust them and deposit your funds. Their Loan plans are really helpful',
+            'Maria Ahsan',
+            'Managing Director, YY',
+          ),
+          const SizedBox(height: 16),
+          _buildReviewCard(
+            'I had opened an account 3 years ago, I feel safe keeping my funds in Gio Money Their Deposit schemes plans are really helpful',
+            'Michel Johnson',
+            'Founder of ZZ',
+          ),
+          const SizedBox(height: 16),
+          _buildReviewCard(
+            'Best quality service ever I had. The money transfer system is just awesome. The beneficiary listing system makes it quite efficient.',
+            'John Smith',
+            'CEO of CY',
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildReviewCard(String review, String name, String title) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: const Color(0xFF14233D),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: const Color(0xFF00A3F5),
+          width: 2,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'What Our Clients Say',
-            style: TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: List.generate(5, (index) => const Icon(
+              Icons.star,
+              color: Colors.amber,
+              size: 20,
+            )),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            review,
+            style: const TextStyle(
+              fontSize: 14,
               color: Colors.white,
+              fontStyle: FontStyle.italic,
+              height: 1.5,
             ),
           ),
-          const SizedBox(height: 20),
-          
-          Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Column(
-              children: [
-                Row(
-                  children: List.generate(5, (index) => 
-                    const Icon(
-                      Icons.star,
-                      color: Colors.amber,
-                      size: 20,
-                    ),
-                  ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Text(
+                name,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
                 ),
-                const SizedBox(height: 15),
-                const Text(
-                  'I had opened an account 5 years ago, I feel safe keeping my funds in Gio.Money. Their Deposit Schemes prices are really helpful.',
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: Colors.black87,
-                    height: 1.5,
-                  ),
-                  textAlign: TextAlign.center,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: Colors.white70,
                 ),
-                const SizedBox(height: 15),
-                const Text(
-                  'Adam Gilly',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF1E3A8A),
-                  ),
-                ),
-                const Text(
-                  'CEO/VP',
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: Colors.grey,
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ],
       ),
@@ -564,7 +598,7 @@ class AboutUsScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: const BoxDecoration(
-        color: Color(0xFF1E3A8A),
+        color: Color(0xFF14233D),
       ),
       child: Column(
         children: [
@@ -599,17 +633,17 @@ class AboutUsScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 10),
-              ElevatedButton(
-                onPressed: () {},
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF3B82F6),
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
-                ),
-                child: const Text(
-                  'Subscribe',
-                  style: TextStyle(color: Colors.white),
-                ),
-              ),
+                                    ElevatedButton(
+                        onPressed: () {},
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF00A3F5),
+                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+                        ),
+                        child: const Text(
+                          'Subscribe',
+                          style: TextStyle(color: Colors.white),
+                        ),
+                      ),
             ],
           ),
         ],
@@ -621,7 +655,7 @@ class AboutUsScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: const BoxDecoration(
-        color: Color(0xFF1E3A8A),
+        color: Color(0xFF14233D),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -787,35 +821,35 @@ class AboutUsScreen extends StatelessWidget {
               padding: EdgeInsets.zero,
               children: [
                 ListTile(
-                  leading: const Icon(Icons.home, color: Color(0xFF1E3A8A)),
+                  leading: const Icon(Icons.home, color: Color(0xFF00A3F5)),
                   title: const Text('Home'),
                   onTap: () {
                     Navigator.pushNamed(context, '/login');
                   },
                 ),
                 ListTile(
-                  leading: const Icon(Icons.info, color: Color(0xFF1E3A8A)),
+                  leading: const Icon(Icons.info, color: Color(0xFF00A3F5)),
                   title: const Text('About Us'),
                   onTap: () {
                     Navigator.pushNamed(context, '/about-us');
                   },
                 ),
                 ListTile(
-                  leading: const Icon(Icons.business, color: Color(0xFF1E3A8A)),
+                  leading: const Icon(Icons.business, color: Color(0xFF00A3F5)),
                   title: const Text('Services'),
                   onTap: () {
                     // TODO: Add Services page later
                   },
                 ),
                 ListTile(
-                  leading: const Icon(Icons.help, color: Color(0xFF1E3A8A)),
+                  leading: const Icon(Icons.help, color: Color(0xFF00A3F5)),
                   title: const Text('FAQ'),
                   onTap: () {
-                    // TODO: Add FAQ page later
+                    Navigator.pushNamed(context, '/faq');
                   },
                 ),
                 ListTile(
-                  leading: const Icon(Icons.contact_support, color: Color(0xFF1E3A8A)),
+                  leading: const Icon(Icons.contact_support, color: Color(0xFF00A3F5)),
                   title: const Text('Contact'),
                   onTap: () {
                     Navigator.pushNamed(context, '/contact');
@@ -833,41 +867,12 @@ class AboutUsScreen extends StatelessWidget {
             child: Column(
               children: [
                 // Language Selector
-                Row(
-                  children: [
-                    Container(
-                      width: 30,
-                      height: 30,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(15),
-                      ),
-                      child: const Center(
-                        child: Text(
-                          'EN',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF14233D),
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    const Text(
-                      'English',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 14,
-                      ),
-                    ),
-                    const Spacer(),
-                    const Icon(
-                      Icons.keyboard_arrow_down,
-                      color: Colors.white,
-                      size: 20,
-                    ),
-                  ],
+                LanguageSelector(
+                  onLanguageChanged: (String language) {
+                    // Handle language change
+                    print('Language changed to: $language');
+                    // Here you can implement actual language switching logic
+                  },
                 ),
                 const SizedBox(height: 16),
                 // Auth Buttons
@@ -898,7 +903,7 @@ class AboutUsScreen extends StatelessWidget {
                           Navigator.pushNamed(context, '/registration');
                         },
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF1E3A8A),
+                          backgroundColor: const Color(0xFF00A3F5),
                           foregroundColor: Colors.white,
                           padding: const EdgeInsets.symmetric(vertical: 12),
                         ),
