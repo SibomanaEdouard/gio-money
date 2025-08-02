@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../widgets/logo_widget.dart';
+import '../widgets/language_selector.dart';
 
 class ContactScreen extends StatefulWidget {
   const ContactScreen({super.key});
@@ -600,41 +601,12 @@ class _ContactScreenState extends State<ContactScreen> {
             child: Column(
               children: [
                 // Language Selector
-                Row(
-                  children: [
-                    Container(
-                      width: 30,
-                      height: 30,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(15),
-                      ),
-                      child: const Center(
-                        child: Text(
-                          'EN',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF14233D),
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    const Text(
-                      'English',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 14,
-                      ),
-                    ),
-                    const Spacer(),
-                    const Icon(
-                      Icons.keyboard_arrow_down,
-                      color: Colors.white,
-                      size: 20,
-                    ),
-                  ],
+                LanguageSelector(
+                  onLanguageChanged: (String language) {
+                    // Handle language change
+                    print('Language changed to: $language');
+                    // Here you can implement actual language switching logic
+                  },
                 ),
                 const SizedBox(height: 16),
                 // Auth Buttons
