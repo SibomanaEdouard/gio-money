@@ -398,6 +398,18 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                           ),
                         ),
+                        TextButton(
+                          onPressed: () {
+                            Navigator.pushNamed(context, '/dashboard');
+                          },
+                          child: const Text(
+                            'Dashboard',
+                            style: TextStyle(
+                              color: Colors.blue,
+                              fontSize: 14,
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                   ],
