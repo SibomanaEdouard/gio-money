@@ -1,8 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:gio_money_app/screens/other_bank_screen.dart';
-import 'package:gio_money_app/screens/transfer_History_screen.dart';
-import 'package:gio_money_app/screens/wire_transfer_screen.dart';
-import 'package:gio_money_app/screens/within_gio_money_screen.dart';
 import 'screens/registration_screen.dart'; // Import the RegistrationScreen
 import 'screens/login_screen.dart'; // Import the LoginScreen
 import 'screens/about_us_screen.dart'; // Import the AboutUsScreen
@@ -46,20 +42,13 @@ class MyApp extends StatelessWidget {
       home: const LoginScreen(),
       routes: {
         '/login': (context) => const LoginScreen(),
-        '/registration': (context) =>
-            const RegistrationScreen(), // Define route
-        '/about-us': (context) =>
-            const AboutUsScreen(), // Define About Us route
-        '/company-policy': (context) =>
-            const CompanyPolicyScreen(), // Define Company Policy route
-        '/privacy-policy': (context) =>
-            const PrivacyPolicyScreen(), // Define Privacy Policy route
-        '/terms-of-service': (context) =>
-            const TermsOfServiceScreen(), // Define Terms of Service route
-        '/branches': (context) =>
-            const BranchesScreen(), // Define Branches route
-        '/acceptance-contract': (context) =>
-            const AcceptanceContractScreen(), // Define Acceptance Contract route
+        '/registration': (context) => const RegistrationScreen(), // Define route
+        '/about-us': (context) => const AboutUsScreen(), // Define About Us route
+        '/company-policy': (context) => const CompanyPolicyScreen(), // Define Company Policy route
+        '/privacy-policy': (context) => const PrivacyPolicyScreen(), // Define Privacy Policy route
+        '/terms-of-service': (context) => const TermsOfServiceScreen(), // Define Terms of Service route
+        '/branches': (context) => const BranchesScreen(), // Define Branches route
+        '/acceptance-contract': (context) => const AcceptanceContractScreen(), // Define Acceptance Contract route
         '/contact': (context) => const ContactScreen(), // Define Contact route
       },
     );
@@ -74,7 +63,9 @@ class MyHomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
+      appBar: AppBar(
+        title: Text(title),
+      ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: SingleChildScrollView(
@@ -110,10 +101,7 @@ class MyHomePage extends StatelessWidget {
               const SizedBox(height: 10),
               TextButton(
                 onPressed: () {
-                  Navigator.pushNamed(
-                    context,
-                    '/registration',
-                  ); // Navigate to RegistrationScreen
+                  Navigator.pushNamed(context, '/registration'); // Navigate to RegistrationScreen
                 },
                 child: const Text('Create New Account'),
               ),

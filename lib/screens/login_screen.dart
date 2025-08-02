@@ -35,10 +35,7 @@ class _LoginScreenState extends State<LoginScreen> {
               // Top Welcome Box
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(
-                  vertical: 24,
-                  horizontal: 16,
-                ),
+                padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
                 margin: const EdgeInsets.only(bottom: 24),
                 decoration: BoxDecoration(
                   color: const Color(0xFF2A4067),
@@ -58,7 +55,10 @@ class _LoginScreenState extends State<LoginScreen> {
                     const SizedBox(height: 8),
                     const Text(
                       'Provide your username and password and login into your account.',
-                      style: TextStyle(color: Colors.white70, fontSize: 15),
+                      style: TextStyle(
+                        color: Colors.white70,
+                        fontSize: 15,
+                      ),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 16),
@@ -70,19 +70,13 @@ class _LoginScreenState extends State<LoginScreen> {
                           borderRadius: BorderRadius.circular(8),
                         ),
                       ),
-                      icon: const Icon(
-                        Icons.arrow_back,
-                        color: Color(0xFF4285F4),
-                      ),
+                      icon: const Icon(Icons.arrow_back, color: Color(0xFF4285F4)),
                       label: const Text(
                         'Back to Home',
                         style: TextStyle(color: Color(0xFF4285F4)),
                       ),
                       onPressed: () {
-                        Navigator.pushReplacementNamed(
-                          context,
-                          '/registration',
-                        );
+                        Navigator.pushReplacementNamed(context, '/registration');
                       },
                     ),
                   ],
@@ -135,10 +129,7 @@ class _LoginScreenState extends State<LoginScreen> {
               _buildLabel('Captcha'),
               const SizedBox(height: 6),
               Container(
-                padding: const EdgeInsets.symmetric(
-                  vertical: 12,
-                  horizontal: 16,
-                ),
+                padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
                 decoration: BoxDecoration(
                   color: const Color(0xFF192B4D),
                   borderRadius: BorderRadius.circular(6),
@@ -149,32 +140,11 @@ class _LoginScreenState extends State<LoginScreen> {
                   children: [
                     Row(
                       children: const [
-                        Text(
-                          '8',
-                          style: TextStyle(
-                            color: Colors.lightBlue,
-                            fontSize: 22,
-                            letterSpacing: 2,
-                          ),
-                        ),
+                        Text('8', style: TextStyle(color: Colors.lightBlue, fontSize: 22, letterSpacing: 2)),
                         SizedBox(width: 8),
-                        Text(
-                          '6',
-                          style: TextStyle(
-                            color: Colors.lightBlue,
-                            fontSize: 22,
-                            letterSpacing: 2,
-                          ),
-                        ),
+                        Text('6', style: TextStyle(color: Colors.lightBlue, fontSize: 22, letterSpacing: 2)),
                         SizedBox(width: 8),
-                        Text(
-                          '6',
-                          style: TextStyle(
-                            color: Colors.lightBlue,
-                            fontSize: 22,
-                            letterSpacing: 2,
-                          ),
-                        ),
+                        Text('6', style: TextStyle(color: Colors.lightBlue, fontSize: 22, letterSpacing: 2)),
                       ],
                     ),
                     Icon(Icons.refresh, color: Colors.lightBlue),
@@ -196,19 +166,13 @@ class _LoginScreenState extends State<LoginScreen> {
                     },
                     activeColor: Colors.blue,
                   ),
-                  const Text(
-                    'Remember Me',
-                    style: TextStyle(color: Colors.white70),
-                  ),
+                  const Text('Remember Me', style: TextStyle(color: Colors.white70)),
                   const Spacer(),
                   TextButton(
                     onPressed: () {
                       // Handle "Forgot Password" logic
                     },
-                    child: const Text(
-                      'Forgot password?',
-                      style: TextStyle(color: Colors.blueAccent),
-                    ),
+                    child: const Text('Forgot password?', style: TextStyle(color: Colors.blueAccent)),
                   ),
                 ],
               ),
@@ -284,10 +248,7 @@ class _LoginScreenState extends State<LoginScreen> {
           borderSide: const BorderSide(color: Colors.white24),
         ),
         isDense: true,
-        contentPadding: const EdgeInsets.symmetric(
-          vertical: 14,
-          horizontal: 12,
-        ),
+        contentPadding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
         suffixIcon: isPassword
             ? IconButton(
                 icon: Icon(
