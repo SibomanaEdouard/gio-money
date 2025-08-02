@@ -207,50 +207,200 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
               ),
-              const SizedBox(height: 10),
-              // Add navigation links to all pages for testing
-              Wrap(
-                spacing: 12,
-                runSpacing: 4,
-                alignment: WrapAlignment.center,
-                children: [
-                  TextButton(
-                    onPressed: () => Navigator.pushNamed(context, '/registration'),
-                    child: const Text('Registration', style: TextStyle(color: Colors.blueAccent)),
+
+              const SizedBox(height: 40),
+              // Footer with navigation links
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(vertical: 20),
+                decoration: BoxDecoration(
+                  border: Border(
+                    top: BorderSide(
+                      color: Colors.grey.shade300,
+                      width: 1,
+                    ),
                   ),
-                  TextButton(
-                    onPressed: () => Navigator.pushNamed(context, '/about_us'),
-                    child: const Text('About Us', style: TextStyle(color: Colors.blueAccent)),
-                  ),
-                  TextButton(
-                    onPressed: () => Navigator.pushNamed(context, '/company_policy'),
-                    child: const Text('Company Policy', style: TextStyle(color: Colors.blueAccent)),
-                  ),
-                  TextButton(
-                    onPressed: () => Navigator.pushNamed(context, '/privacy_policy'),
-                    child: const Text('Privacy Policy', style: TextStyle(color: Colors.blueAccent)),
-                  ),
-                  TextButton(
-                    onPressed: () => Navigator.pushNamed(context, '/terms_of_service'),
-                    child: const Text('Terms of Service', style: TextStyle(color: Colors.blueAccent)),
-                  ),
-                  TextButton(
-                    onPressed: () => Navigator.pushNamed(context, '/acceptance_contract'),
-                    child: const Text('Acceptance Contract', style: TextStyle(color: Colors.blueAccent)),
-                  ),
-                  TextButton(
-                    onPressed: () => Navigator.pushNamed(context, '/branches'),
-                    child: const Text('Branches', style: TextStyle(color: Colors.blueAccent)),
-                  ),
-                  TextButton(
-                    onPressed: () => Navigator.pushNamed(context, '/contact'),
-                    child: const Text('Contact', style: TextStyle(color: Colors.blueAccent)),
-                  ),
-                  TextButton(
-                    onPressed: () => Navigator.pushNamed(context, '/dashboard'),
-                    child: const Text('Dashboard', style: TextStyle(color: Colors.blueAccent)),
-                  ),
-                ],
+                ),
+                child: Column(
+                  children: [
+                    const Text(
+                      '© 2025 Gio Money. All Rights Reserved.',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Colors.grey,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        TextButton(
+                          onPressed: () {
+                            Navigator.pushNamed(context, '/home');
+                          },
+                          child: const Text(
+                            'Home',
+                            style: TextStyle(
+                              color: Colors.blue,
+                              fontSize: 14,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        TextButton(
+                          onPressed: () {
+                            Navigator.pushNamed(context, '/about-us');
+                          },
+                          child: const Text(
+                            'About Us',
+                            style: TextStyle(
+                              color: Colors.blue,
+                              fontSize: 14,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        TextButton(
+                          onPressed: () {
+                            Navigator.pushNamed(context, '/company-policy');
+                          },
+                          child: const Text(
+                            'Company Policy',
+                            style: TextStyle(
+                              color: Colors.blue,
+                              fontSize: 14,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        TextButton(
+                          onPressed: () {
+                            Navigator.pushNamed(context, '/privacy-policy');
+                          },
+                          child: const Text(
+                            'Privacy Policy',
+                            style: TextStyle(
+                              color: Colors.blue,
+                              fontSize: 14,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        TextButton(
+                          onPressed: () {
+                            Navigator.pushNamed(context, '/privacy-policy');
+                          },
+                          child: const Text(
+                            'Privacy Policy',
+                            style: TextStyle(
+                              color: Colors.blue,
+                              fontSize: 14,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        TextButton(
+                          onPressed: () {
+                            Navigator.pushNamed(context, '/terms-of-service');
+                          },
+                          child: const Text(
+                            'Terms of Service',
+                            style: TextStyle(
+                              color: Colors.blue,
+                              fontSize: 14,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        TextButton(
+                          onPressed: () {
+                            Navigator.pushNamed(context, '/branches');
+                          },
+                          child: const Text(
+                            'Our Branches',
+                            style: TextStyle(
+                              color: Colors.blue,
+                              fontSize: 14,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        TextButton(
+                          onPressed: () {
+                            Navigator.pushNamed(context, '/contact');
+                          },
+                          child: const Text(
+                            'Contact',
+                            style: TextStyle(
+                              color: Colors.blue,
+                              fontSize: 14,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        TextButton(
+                          onPressed: () {
+                            Navigator.pushNamed(context, '/profile-settings');
+                          },
+                          child: const Text(
+                            'Profile Settings',
+                            style: TextStyle(
+                              color: Colors.blue,
+                              fontSize: 14,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        TextButton(
+                          onPressed: () {
+                            Navigator.pushNamed(context, '/acceptance-contract');
+                          },
+                          child: const Text(
+                            'Acceptance Contract',
+                            style: TextStyle(
+                              color: Colors.blue,
+                              fontSize: 14,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        TextButton(
+                          onPressed: () {
+                            Navigator.pushNamed(context, '/faq');
+                          },
+                          child: const Text(
+                            'FAQ',
+                            style: TextStyle(
+                              color: Colors.blue,
+                              fontSize: 14,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+
               ),
             ],
           ),
