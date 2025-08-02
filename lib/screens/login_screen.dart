@@ -207,6 +207,51 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
               ),
+              const SizedBox(height: 10),
+              // Add navigation links to all pages for testing
+              Wrap(
+                spacing: 12,
+                runSpacing: 4,
+                alignment: WrapAlignment.center,
+                children: [
+                  TextButton(
+                    onPressed: () => Navigator.pushNamed(context, '/registration'),
+                    child: const Text('Registration', style: TextStyle(color: Colors.blueAccent)),
+                  ),
+                  TextButton(
+                    onPressed: () => Navigator.pushNamed(context, '/about_us'),
+                    child: const Text('About Us', style: TextStyle(color: Colors.blueAccent)),
+                  ),
+                  TextButton(
+                    onPressed: () => Navigator.pushNamed(context, '/company_policy'),
+                    child: const Text('Company Policy', style: TextStyle(color: Colors.blueAccent)),
+                  ),
+                  TextButton(
+                    onPressed: () => Navigator.pushNamed(context, '/privacy_policy'),
+                    child: const Text('Privacy Policy', style: TextStyle(color: Colors.blueAccent)),
+                  ),
+                  TextButton(
+                    onPressed: () => Navigator.pushNamed(context, '/terms_of_service'),
+                    child: const Text('Terms of Service', style: TextStyle(color: Colors.blueAccent)),
+                  ),
+                  TextButton(
+                    onPressed: () => Navigator.pushNamed(context, '/acceptance_contract'),
+                    child: const Text('Acceptance Contract', style: TextStyle(color: Colors.blueAccent)),
+                  ),
+                  TextButton(
+                    onPressed: () => Navigator.pushNamed(context, '/branches'),
+                    child: const Text('Branches', style: TextStyle(color: Colors.blueAccent)),
+                  ),
+                  TextButton(
+                    onPressed: () => Navigator.pushNamed(context, '/contact'),
+                    child: const Text('Contact', style: TextStyle(color: Colors.blueAccent)),
+                  ),
+                  TextButton(
+                    onPressed: () => Navigator.pushNamed(context, '/dashboard'),
+                    child: const Text('Dashboard', style: TextStyle(color: Colors.blueAccent)),
+                  ),
+                ],
+              ),
             ],
           ),
         ),
