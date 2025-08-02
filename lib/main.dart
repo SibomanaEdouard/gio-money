@@ -40,11 +40,14 @@ class MyApp extends StatelessWidget {
       routes: {
         '/login': (context) => const LoginScreen(),
         '/registration': (context) => const RegistrationScreen(),
+
+        // Feature: Transfer
         '/transferHistory': (context) => const TransferHistoryScreen(),
         '/withinGioMoney': (context) => const WithinGioMoneyScreen(),
         '/otherBank': (context) => const OtherBankScreen(),
         '/wireTransfer': (context) => const WireTransferScreen(),
 
+        // Dev: Other Screens
         '/about-us': (context) => const AboutUsScreen(),
         '/company-policy': (context) => const CompanyPolicyScreen(),
         '/privacy-policy': (context) => const PrivacyPolicyScreen(),
