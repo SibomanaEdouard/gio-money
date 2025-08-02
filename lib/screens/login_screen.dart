@@ -6,9 +6,7 @@ class LoginScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Welcome Back!'),
-      ),
+      appBar: AppBar(title: const Text('Welcome Back!')),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: SingleChildScrollView(
@@ -83,6 +81,11 @@ class LoginScreen extends StatelessWidget {
               ElevatedButton(
                 onPressed: () {
                   // Handle login logic
+
+                  Navigator.pushNamed(
+                    context,
+                    '/transferHistory',
+                  ); // Navigate to transfer history screen
                 },
                 child: const Text('Login'),
                 style: ElevatedButton.styleFrom(
@@ -93,7 +96,10 @@ class LoginScreen extends StatelessWidget {
               const SizedBox(height: 10),
               TextButton(
                 onPressed: () {
-                  Navigator.pushNamed(context, '/registration'); // Navigate to RegistrationScreen
+                  Navigator.pushNamed(
+                    context,
+                    '/registration',
+                  ); // Navigate to RegistrationScreen
                 },
                 child: const Text("Don't have an account? Create New"),
               ),

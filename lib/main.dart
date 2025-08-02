@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:gio_money_app/screens/other_bank_screen.dart';
+import 'package:gio_money_app/screens/transfer_History_screen.dart';
+import 'package:gio_money_app/screens/wire_transfer_screen.dart';
+import 'package:gio_money_app/screens/within_gio_money_screen.dart';
 import 'screens/registration_screen.dart'; // Import the RegistrationScreen
 import 'screens/login_screen.dart'; // Import the LoginScreen
 
@@ -35,7 +39,15 @@ class MyApp extends StatelessWidget {
       home: const LoginScreen(),
       routes: {
         '/login': (context) => const LoginScreen(),
-        '/registration': (context) => const RegistrationScreen(), // Define route
+        '/registration': (context) =>
+            const RegistrationScreen(), // Define route
+        '/transferHistory': (context) => const TransferHistoryScreen(),
+        '/withinGioMoney': (context) =>
+            const WithinGioMoneyScreen(), // Add route for Within Gio Money
+        '/otherBank': (context) =>
+            const OtherBankScreen(), // Add route for Other Bank
+        '/wireTransfer': (context) =>
+            const WireTransferScreen(), // Add route for Wire
       },
     );
   }
@@ -49,9 +61,7 @@ class MyHomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(title),
-      ),
+      appBar: AppBar(title: Text(title)),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: SingleChildScrollView(
@@ -87,7 +97,10 @@ class MyHomePage extends StatelessWidget {
               const SizedBox(height: 10),
               TextButton(
                 onPressed: () {
-                  Navigator.pushNamed(context, '/registration'); // Navigate to RegistrationScreen
+                  Navigator.pushNamed(
+                    context,
+                    '/registration',
+                  ); // Navigate to RegistrationScreen
                 },
                 child: const Text('Create New Account'),
               ),
