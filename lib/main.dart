@@ -75,6 +75,7 @@ class MyApp extends StatelessWidget {
         '/deposit': (context) => DepositScreen(), // Define Deposit route
         '/faq': (context) => const FaqScreen(), // Define FAQ route
         '/profile-settings': (context) => const ProfileSettingsScreen(),
+
       },
     );
   }

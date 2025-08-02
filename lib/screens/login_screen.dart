@@ -120,11 +120,13 @@ class _LoginScreenState extends State<LoginScreen> {
               // Username or Email
               _buildLabel('Username or Email'),
               _buildTextField('Username or Email'),
+
               const SizedBox(height: 10),
               // Password
               _buildLabel('Password'),
               _buildTextField('Password', obscureText: true),
               const SizedBox(height: 10),
+
               // Captcha
               _buildLabel('Captcha'),
               const SizedBox(height: 6),
