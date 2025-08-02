@@ -81,11 +81,6 @@ class LoginScreen extends StatelessWidget {
               ElevatedButton(
                 onPressed: () {
                   // Handle login logic
-
-                  Navigator.pushNamed(
-                    context,
-                    '/transferHistory',
-                  ); // Navigate to transfer history screen
                 },
                 child: const Text('Login'),
                 style: ElevatedButton.styleFrom(

@@ -39,15 +39,19 @@ class MyApp extends StatelessWidget {
       home: const LoginScreen(),
       routes: {
         '/login': (context) => const LoginScreen(),
-        '/registration': (context) =>
-            const RegistrationScreen(), // Define route
+        '/registration': (context) => const RegistrationScreen(),
         '/transferHistory': (context) => const TransferHistoryScreen(),
-        '/withinGioMoney': (context) =>
-            const WithinGioMoneyScreen(), // Add route for Within Gio Money
-        '/otherBank': (context) =>
-            const OtherBankScreen(), // Add route for Other Bank
-        '/wireTransfer': (context) =>
-            const WireTransferScreen(), // Add route for Wire
+        '/withinGioMoney': (context) => const WithinGioMoneyScreen(),
+        '/otherBank': (context) => const OtherBankScreen(),
+        '/wireTransfer': (context) => const WireTransferScreen(),
+
+        '/about-us': (context) => const AboutUsScreen(),
+        '/company-policy': (context) => const CompanyPolicyScreen(),
+        '/privacy-policy': (context) => const PrivacyPolicyScreen(),
+        '/terms-of-service': (context) => const TermsOfServiceScreen(),
+        '/branches': (context) => const BranchesScreen(),
+        '/acceptance-contract': (context) => const AcceptanceContractScreen(),
+        '/contact': (context) => const ContactScreen(),
       },
     );
   }
