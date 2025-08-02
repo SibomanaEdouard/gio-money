@@ -5,6 +5,13 @@ import 'package:gio_money_app/screens/wire_transfer_screen.dart';
 import 'package:gio_money_app/screens/within_gio_money_screen.dart';
 import 'screens/registration_screen.dart'; // Import the RegistrationScreen
 import 'screens/login_screen.dart'; // Import the LoginScreen
+import 'screens/about_us_screen.dart'; // Import the AboutUsScreen
+import 'screens/company_policy_screen.dart'; // Import the CompanyPolicyScreen
+import 'screens/privacy_policy_screen.dart'; // Import the PrivacyPolicyScreen
+import 'screens/terms_of_service_screen.dart'; // Import the TermsOfServiceScreen
+import 'screens/branches_screen.dart'; // Import the BranchesScreen
+import 'screens/acceptance_contract_screen.dart'; // Import the AcceptanceContractScreen
+import 'screens/contact_screen.dart'; // Import the ContactScreen
 
 void main() {
   runApp(const MyApp());
@@ -39,22 +46,21 @@ class MyApp extends StatelessWidget {
       home: const LoginScreen(),
       routes: {
         '/login': (context) => const LoginScreen(),
-        '/registration': (context) => const RegistrationScreen(),
-
-        // Feature: Transfer
-        '/transferHistory': (context) => const TransferHistoryScreen(),
-        '/withinGioMoney': (context) => const WithinGioMoneyScreen(),
-        '/otherBank': (context) => const OtherBankScreen(),
-        '/wireTransfer': (context) => const WireTransferScreen(),
-
-        // Dev: Other Screens
-        '/about-us': (context) => const AboutUsScreen(),
-        '/company-policy': (context) => const CompanyPolicyScreen(),
-        '/privacy-policy': (context) => const PrivacyPolicyScreen(),
-        '/terms-of-service': (context) => const TermsOfServiceScreen(),
-        '/branches': (context) => const BranchesScreen(),
-        '/acceptance-contract': (context) => const AcceptanceContractScreen(),
-        '/contact': (context) => const ContactScreen(),
+        '/registration': (context) =>
+            const RegistrationScreen(), // Define route
+        '/about-us': (context) =>
+            const AboutUsScreen(), // Define About Us route
+        '/company-policy': (context) =>
+            const CompanyPolicyScreen(), // Define Company Policy route
+        '/privacy-policy': (context) =>
+            const PrivacyPolicyScreen(), // Define Privacy Policy route
+        '/terms-of-service': (context) =>
+            const TermsOfServiceScreen(), // Define Terms of Service route
+        '/branches': (context) =>
+            const BranchesScreen(), // Define Branches route
+        '/acceptance-contract': (context) =>
+            const AcceptanceContractScreen(), // Define Acceptance Contract route
+        '/contact': (context) => const ContactScreen(), // Define Contact route
       },
     );
   }
