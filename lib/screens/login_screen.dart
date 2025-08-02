@@ -207,6 +207,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
               ),
+
               const SizedBox(height: 40),
               // Footer with navigation links
               Container(
@@ -399,6 +400,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ],
                 ),
+
               ),
             ],
           ),
