@@ -400,17 +400,40 @@ class _LoginScreenState extends State<LoginScreen> {
         }
       } else {
         // Show error messages
-        final errors = result['errors'] as Map<String, dynamic>;
         String errorMessage = 'Login failed';
         
-        if (errors.containsKey('email')) {
-          errorMessage = errors['email'][0];
-        } else if (errors.containsKey('password')) {
-          errorMessage = errors['password'][0];
-        } else if (errors.containsKey('network')) {
-          errorMessage = errors['network'][0];
+        if (result['errors'] != null) {
+          if (result['errors'] is List) {
+            final errors = result['errors'] as List<dynamic>;
+            if (errors.isNotEmpty) {
+              errorMessage = errors.join(', ');
+            }
+          } else if (result['errors'] is Map) {
+            final errors = result['errors'] as Map<String, dynamic>;
+            if (errors.containsKey('email')) {
+              errorMessage = errors['email'] is List ? errors['email'][0] : errors['email'].toString();
+            } else if (errors.containsKey('password')) {
+              errorMessage = errors['password'] is List ? errors['password'][0] : errors['password'].toString();
+            } else if (errors.containsKey('network')) {
+              errorMessage = errors['network'] is List ? errors['network'][0] : errors['network'].toString();
+            } else {
+              // Try to get any error message
+              final errorList = <String>[];
+              errors.forEach((key, value) {
+                if (value is List) {
+                  errorList.addAll(value.cast<String>());
+                } else if (value is String) {
+                  errorList.add(value);
+                }
+              });
+              if (errorList.isNotEmpty) {
+                errorMessage = errorList.join(', ');
+              }
+            }
+          }
         }
         
+        print('Login Error: $result');
         _showErrorSnackBar(errorMessage);
       }
     } catch (e) {

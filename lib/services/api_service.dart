@@ -27,6 +27,7 @@ class ApiService {
         
         // Debug: Print the request body
         print('Request Body: ${jsonEncode(requestBody)}');
+        print('Request URL: $baseUrl/register');
         
         final response = await http.post(
           Uri.parse('$baseUrl/register'),
@@ -34,7 +35,7 @@ class ApiService {
             'Content-Type': 'application/json',
           },
           body: jsonEncode(requestBody),
-        );
+        ).timeout(const Duration(seconds: 30));
 
               // Debug: Print response details
         print('Response Status: ${response.statusCode}');
@@ -48,9 +49,28 @@ class ApiService {
 
       // Check if the API returned an error status
       if (data['status'] == 'error') {
+        print('API Error Response: $data');
+        List<String> errorMessages = [];
+        
+        if (data['message'] != null) {
+          if (data['message'] is Map && data['message']['error'] != null) {
+            if (data['message']['error'] is List) {
+              errorMessages = List<String>.from(data['message']['error']);
+            } else if (data['message']['error'] is String) {
+              errorMessages = [data['message']['error']];
+            }
+          } else if (data['message'] is String) {
+            errorMessages = [data['message']];
+          }
+        }
+        
+        if (errorMessages.isEmpty) {
+          errorMessages = ['Registration failed'];
+        }
+        
         return {
           'success': false,
-          'errors': data['message']['error'] ?? ['Registration failed'],
+          'errors': errorMessages,
         };
       }
 
@@ -76,9 +96,10 @@ class ApiService {
         };
       }
     } catch (e) {
+      print('Network Error: $e');
       return {
         'success': false,
-        'errors': {'network': ['Network error: $e']},
+        'errors': ['Network error: $e'],
       };
     }
   }
@@ -97,6 +118,7 @@ class ApiService {
       
       // Debug: Print the request body
       print('Login Request Body: ${jsonEncode(requestBody)}');
+      print('Login Request URL: $baseUrl/login');
       
       final response = await http.post(
         Uri.parse('$baseUrl/login'),
@@ -104,7 +126,7 @@ class ApiService {
           'Content-Type': 'application/json',
         },
         body: jsonEncode(requestBody),
-      );
+      ).timeout(const Duration(seconds: 30));
 
       // Debug: Print response details
       print('Login Response Status: ${response.statusCode}');
@@ -117,9 +139,28 @@ class ApiService {
 
       // Check if the API returned an error status
       if (data['status'] == 'error') {
+        print('Login API Error Response: $data');
+        List<String> errorMessages = [];
+        
+        if (data['message'] != null) {
+          if (data['message'] is Map && data['message']['error'] != null) {
+            if (data['message']['error'] is List) {
+              errorMessages = List<String>.from(data['message']['error']);
+            } else if (data['message']['error'] is String) {
+              errorMessages = [data['message']['error']];
+            }
+          } else if (data['message'] is String) {
+            errorMessages = [data['message']];
+          }
+        }
+        
+        if (errorMessages.isEmpty) {
+          errorMessages = ['Login failed'];
+        }
+        
         return {
           'success': false,
-          'errors': data['message']['error'] ?? ['Login failed'],
+          'errors': errorMessages,
         };
       }
 
@@ -145,9 +186,10 @@ class ApiService {
         };
       }
     } catch (e) {
+      print('Login Network Error: $e');
       return {
         'success': false,
-        'errors': {'network': ['Network error: $e']},
+        'errors': ['Network error: $e'],
       };
     }
   }

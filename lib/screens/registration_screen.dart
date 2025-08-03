@@ -405,13 +405,31 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
         }
       } else {
         // Show error messages
-        final errors = result['errors'] as List<dynamic>;
         String errorMessage = 'Something went wrong';
         
-        if (errors.isNotEmpty) {
-          errorMessage = errors.join(', ');
+        if (result['errors'] != null) {
+          if (result['errors'] is List) {
+            final errors = result['errors'] as List<dynamic>;
+            if (errors.isNotEmpty) {
+              errorMessage = errors.join(', ');
+            }
+          } else if (result['errors'] is Map) {
+            final errors = result['errors'] as Map<String, dynamic>;
+            final errorList = <String>[];
+            errors.forEach((key, value) {
+              if (value is List) {
+                errorList.addAll(value.cast<String>());
+              } else if (value is String) {
+                errorList.add(value);
+              }
+            });
+            if (errorList.isNotEmpty) {
+              errorMessage = errorList.join(', ');
+            }
+          }
         }
         
+        print('Registration Error: $result');
         _showErrorSnackBar(errorMessage);
       }
     } catch (e) {
