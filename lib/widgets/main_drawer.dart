@@ -1,7 +1,14 @@
 import 'package:flutter/material.dart';
 
-class MainDrawer extends StatelessWidget {
+class MainDrawer extends StatefulWidget {
   const MainDrawer({super.key});
+
+  @override
+  State<MainDrawer> createState() => _MainDrawerState();
+}
+
+class _MainDrawerState extends State<MainDrawer> {
+  bool _showMoreOptions = false;
 
   @override
   Widget build(BuildContext context) {
@@ -26,28 +33,28 @@ class MainDrawer extends StatelessWidget {
             leading: const Icon(Icons.account_balance_wallet, color: Colors.blueAccent),
             title: const Text('Deposit'),
             onTap: () {
-              Navigator.pushReplacementNamed(context, '/deposit'); // <-- Update this route to your Deposit page route
-            }, // Add navigation logic
+              Navigator.pushReplacementNamed(context, '/deposit');
+            },
           ),
           ListTile(
             leading: const Icon(Icons.money_off, color: Colors.blueAccent),
             title: const Text('Withdraw'),
             onTap: () {
-              Navigator.pushReplacementNamed(context, '/withdraw'); // <-- Update this route to your Withdraw page route 
+              Navigator.pushReplacementNamed(context, '/withdraw');
             },
           ),
           ListTile(
             leading: const Icon(Icons.savings, color: Colors.blueAccent),
             title: const Text('FDR'),
             onTap: () {
-              Navigator.pushReplacementNamed(context, '/fdr_plan'); // <-- Update this route to your FDR Plan page route  
+              Navigator.pushReplacementNamed(context, '/fdr_plan');
             },
           ),
           ListTile(
             leading: const Icon(Icons.account_balance, color: Colors.blueAccent),
             title: const Text('DPS'),
             onTap: () {
-              Navigator.pushReplacementNamed(context, '/dps_plan'); // <-- Update this route to your DPS Plan page route
+              Navigator.pushReplacementNamed(context, '/dps_plan');
             },
           ),
           ListTile(
@@ -65,8 +72,48 @@ class MainDrawer extends StatelessWidget {
           ListTile(
             leading: const Icon(Icons.more_horiz, color: Colors.blueAccent),
             title: const Text('More'),
-            onTap: () {},
+            trailing: Icon(
+              _showMoreOptions ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+              color: Colors.blueAccent,
+            ),
+            onTap: () {
+              setState(() {
+                _showMoreOptions = !_showMoreOptions;
+              });
+            },
           ),
+          if (_showMoreOptions) ...[
+            Padding(
+              padding: const EdgeInsets.only(left: 16.0),
+              child: ListTile(
+                leading: const Icon(Icons.person, color: Colors.blueAccent, size: 20),
+                title: const Text('Profile Complete', style: TextStyle(fontSize: 14)),
+                onTap: () {
+                  Navigator.pushNamed(context, '/profile-settings');
+                },
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(left: 16.0),
+              child: ListTile(
+                leading: const Icon(Icons.settings, color: Colors.blueAccent, size: 20),
+                title: const Text('Settings', style: TextStyle(fontSize: 14)),
+                onTap: () {
+                  // TODO: Navigate to Settings
+                },
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(left: 16.0),
+              child: ListTile(
+                leading: const Icon(Icons.help, color: Colors.blueAccent, size: 20),
+                title: const Text('Help & Support', style: TextStyle(fontSize: 14)),
+                onTap: () {
+                  Navigator.pushNamed(context, '/faq');
+                },
+              ),
+            ),
+          ],
           const Divider(),
           ListTile(
             leading: const Icon(Icons.dashboard, color: Colors.blueAccent),

@@ -1,0 +1,28 @@
+ 
+:moneybag: Balance
+GET /api/balance
+ Headers:
+Authorization: Bearer your_token_here
+Response:
+{
+ "balance": 9999.99
+ }
+
+
+ 
+:repeat: Transfer (Fake for now)
+POST /api/transfer
+ Headers:
+Authorization: Bearer your_token_here
+Body:
+{
+ "amount": 50,
+ "to_user_id": 3
+ }
+Response:
+{
+ "message": "Transfer created"
+ }
+
+
+ 

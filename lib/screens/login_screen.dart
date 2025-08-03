@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'dart:math';
+import '../services/auth_service.dart';
+import '../services/api_service.dart';
+import '../services/captcha_service.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -10,6 +14,48 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   bool _rememberMe = false;
   bool _passwordVisible = false;
+  bool _isLoading = false;
+  String _currentCaptcha = '';
+  
+  // Form controllers
+  final TextEditingController _emailController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
+  final TextEditingController _captchaController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _checkAuthStatus();
+    _generateCaptcha();
+  }
+
+  void _generateCaptcha() {
+    setState(() {
+      _currentCaptcha = CaptchaService.generateCaptcha();
+    });
+    // Debug: Print captcha for testing
+    print('Generated Captcha: $_currentCaptcha');
+  }
+
+  Future<void> _checkAuthStatus() async {
+    print('Checking auth status in login screen...');
+    final isLoggedIn = await AuthService.isLoggedIn();
+    print('Is logged in: $isLoggedIn');
+    if (isLoggedIn && mounted) {
+      print('User is logged in, redirecting to dashboard...');
+      Navigator.pushReplacementNamed(context, '/dashboard');
+    } else {
+      print('User is not logged in, staying on login screen');
+    }
+  }
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    _captchaController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -25,6 +71,29 @@ class _LoginScreenState extends State<LoginScreen> {
           'Welcome Back!',
           style: TextStyle(color: Colors.white),
         ),
+        actions: [
+          // Debug button to check auth status
+          IconButton(
+            icon: const Icon(Icons.bug_report, color: Colors.white),
+            onPressed: () async {
+              final isLoggedIn = await AuthService.isLoggedIn();
+              final token = await AuthService.getToken();
+              final user = await AuthService.getUser();
+              print('Debug - Is logged in: $isLoggedIn');
+              print('Debug - Token: $token');
+              print('Debug - User: $user');
+              if (mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text('Debug: Logged in: $isLoggedIn, Token: ${token != null ? "Present" : "None"}'),
+                    backgroundColor: Colors.blue,
+                    duration: const Duration(seconds: 3),
+                  ),
+                );
+              }
+            },
+          ),
+        ],
       ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -119,12 +188,12 @@ class _LoginScreenState extends State<LoginScreen> {
               const SizedBox(height: 16),
               // Username or Email
               _buildLabel('Username or Email'),
-              _buildTextField('Username or Email'),
+              _buildTextField('Username or Email', controller: _emailController),
 
               const SizedBox(height: 10),
               // Password
               _buildLabel('Password'),
-              _buildTextField('Password', obscureText: true),
+              _buildTextField('Password', obscureText: true, controller: _passwordController),
               const SizedBox(height: 10),
 
               // Captcha
@@ -141,20 +210,38 @@ class _LoginScreenState extends State<LoginScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Row(
-                      children: const [
-                        Text('8', style: TextStyle(color: Colors.lightBlue, fontSize: 22, letterSpacing: 2)),
-                        SizedBox(width: 8),
-                        Text('6', style: TextStyle(color: Colors.lightBlue, fontSize: 22, letterSpacing: 2)),
-                        SizedBox(width: 8),
-                        Text('6', style: TextStyle(color: Colors.lightBlue, fontSize: 22, letterSpacing: 2)),
-                      ],
+                      children: _currentCaptcha.split('').asMap().entries.map((entry) {
+                        final index = entry.key;
+                        final digit = entry.value;
+                        final random = Random(index); // Use index for consistent rotation
+                        final rotation = (random.nextDouble() - 0.5) * 0.3; // Random rotation between -15 and +15 degrees
+                        
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          child: Transform.rotate(
+                            angle: rotation,
+                            child: Text(
+                              digit,
+                              style: const TextStyle(
+                                color: Colors.lightBlue,
+                                fontSize: 22,
+                                letterSpacing: 2,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                        );
+                      }).toList(),
                     ),
-                    Icon(Icons.refresh, color: Colors.lightBlue),
+                    IconButton(
+                      icon: const Icon(Icons.refresh, color: Colors.lightBlue),
+                      onPressed: _generateCaptcha,
+                    ),
                   ],
                 ),
               ),
               const SizedBox(height: 10),
-              _buildTextField('Enter Captcha'),
+              _buildTextField('Enter Captcha', controller: _captchaController),
               const SizedBox(height: 10),
               // Remember Me and Forgot Password
               Row(
@@ -183,8 +270,8 @@ class _LoginScreenState extends State<LoginScreen> {
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: () {
-                    // Handle login logic
+                  onPressed: _isLoading ? null : () async {
+                    await _handleLogin();
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.blue[700],
@@ -194,7 +281,16 @@ class _LoginScreenState extends State<LoginScreen> {
                       borderRadius: BorderRadius.circular(6),
                     ),
                   ),
-                  child: const Text('Login'),
+                  child: _isLoading
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                          ),
+                        )
+                      : const Text('Login'),
                 ),
               ),
               const SizedBox(height: 10),
@@ -211,7 +307,7 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
 
               const SizedBox(height: 40),
-              // Footer with navigation links
+              // Footer with copyright only
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(vertical: 20),
@@ -223,198 +319,17 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ),
                 ),
-                child: Column(
+                child: const Column(
                   children: [
-                    const Text(
+                    Text(
                       '© 2025 Gio Money. All Rights Reserved.',
                       style: TextStyle(
                         fontSize: 12,
                         color: Colors.grey,
                       ),
                     ),
-                    const SizedBox(height: 10),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        TextButton(
-                          onPressed: () {
-                            Navigator.pushNamed(context, '/home');
-                          },
-                          child: const Text(
-                            'Home',
-                            style: TextStyle(
-                              color: Colors.blue,
-                              fontSize: 14,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 16),
-                        TextButton(
-                          onPressed: () {
-                            Navigator.pushNamed(context, '/about-us');
-                          },
-                          child: const Text(
-                            'About Us',
-                            style: TextStyle(
-                              color: Colors.blue,
-                              fontSize: 14,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        TextButton(
-                          onPressed: () {
-                            Navigator.pushNamed(context, '/company-policy');
-                          },
-                          child: const Text(
-                            'Company Policy',
-                            style: TextStyle(
-                              color: Colors.blue,
-                              fontSize: 14,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 16),
-                        TextButton(
-                          onPressed: () {
-                            Navigator.pushNamed(context, '/privacy-policy');
-                          },
-                          child: const Text(
-                            'Privacy Policy',
-                            style: TextStyle(
-                              color: Colors.blue,
-                              fontSize: 14,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        TextButton(
-                          onPressed: () {
-                            Navigator.pushNamed(context, '/privacy-policy');
-                          },
-                          child: const Text(
-                            'Privacy Policy',
-                            style: TextStyle(
-                              color: Colors.blue,
-                              fontSize: 14,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 16),
-                        TextButton(
-                          onPressed: () {
-                            Navigator.pushNamed(context, '/terms-of-service');
-                          },
-                          child: const Text(
-                            'Terms of Service',
-                            style: TextStyle(
-                              color: Colors.blue,
-                              fontSize: 14,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        TextButton(
-                          onPressed: () {
-                            Navigator.pushNamed(context, '/branches');
-                          },
-                          child: const Text(
-                            'Our Branches',
-                            style: TextStyle(
-                              color: Colors.blue,
-                              fontSize: 14,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 16),
-                        TextButton(
-                          onPressed: () {
-                            Navigator.pushNamed(context, '/contact');
-                          },
-                          child: const Text(
-                            'Contact',
-                            style: TextStyle(
-                              color: Colors.blue,
-                              fontSize: 14,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 16),
-                        TextButton(
-                          onPressed: () {
-                            Navigator.pushNamed(context, '/profile-settings');
-                          },
-                          child: const Text(
-                            'Profile Settings',
-                            style: TextStyle(
-                              color: Colors.blue,
-                              fontSize: 14,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        TextButton(
-                          onPressed: () {
-                            Navigator.pushNamed(context, '/acceptance-contract');
-                          },
-                          child: const Text(
-                            'Acceptance Contract',
-                            style: TextStyle(
-                              color: Colors.blue,
-                              fontSize: 14,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 16),
-                        TextButton(
-                          onPressed: () {
-                            Navigator.pushNamed(context, '/faq');
-                          },
-                          child: const Text(
-                            'FAQ',
-                            style: TextStyle(
-                              color: Colors.blue,
-                              fontSize: 14,
-                            ),
-                          ),
-                        ),
-                        TextButton(
-                          onPressed: () {
-                            Navigator.pushNamed(context, '/dashboard');
-                          },
-                          child: const Text(
-                            'Dashboard',
-                            style: TextStyle(
-                              color: Colors.blue,
-                              fontSize: 14,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
                   ],
                 ),
-
               ),
             ],
           ),
@@ -430,9 +345,95 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  Widget _buildTextField(String label, {bool obscureText = false}) {
+  // Handle login
+  Future<void> _handleLogin() async {
+    // Validate form
+    if (_emailController.text.isEmpty ||
+        _passwordController.text.isEmpty ||
+        _captchaController.text.isEmpty) {
+      _showErrorSnackBar('Please fill in all required fields');
+      return;
+    }
+
+    if (!CaptchaService.validateCaptcha(_captchaController.text)) {
+      _showErrorSnackBar('Invalid captcha');
+      return;
+    }
+
+    setState(() {
+      _isLoading = true;
+    });
+
+    try {
+      final result = await ApiService.login(
+        email: _emailController.text,
+        password: _passwordController.text,
+      );
+
+      setState(() {
+        _isLoading = false;
+      });
+
+      // Debug: Print the result
+      print('Login Result: $result');
+
+      if (result['success']) {
+        // Store the access token for future API calls
+        final token = result['data']['token'];
+        final user = result['data']['user'];
+        
+        // Save authentication data
+        await AuthService.saveAuthData(token: token, user: user);
+        
+        print('Login successful!');
+        print('Access Token: $token');
+        print('User: $user');
+        
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Login successful! Welcome back to Gio Money.'),
+              backgroundColor: Colors.green,
+            ),
+          );
+          Navigator.pushReplacementNamed(context, '/dashboard');
+        }
+      } else {
+        // Show error messages
+        final errors = result['errors'] as Map<String, dynamic>;
+        String errorMessage = 'Login failed';
+        
+        if (errors.containsKey('email')) {
+          errorMessage = errors['email'][0];
+        } else if (errors.containsKey('password')) {
+          errorMessage = errors['password'][0];
+        } else if (errors.containsKey('network')) {
+          errorMessage = errors['network'][0];
+        }
+        
+        _showErrorSnackBar(errorMessage);
+      }
+    } catch (e) {
+      setState(() {
+        _isLoading = false;
+      });
+      _showErrorSnackBar('An error occurred during login');
+    }
+  }
+
+  void _showErrorSnackBar(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: Colors.red,
+      ),
+    );
+  }
+
+  Widget _buildTextField(String label, {bool obscureText = false, TextEditingController? controller}) {
     bool isPassword = label == 'Password';
     return TextFormField(
+      controller: controller,
       obscureText: isPassword ? !_passwordVisible : obscureText,
       style: const TextStyle(color: Colors.white),
       decoration: InputDecoration(

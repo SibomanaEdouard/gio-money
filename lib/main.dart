@@ -20,6 +20,7 @@ import 'screens/withdraw_screen.dart'; // Import the WithdrawScreen
 import 'screens/deposit.dart'; // Import the Deposit screen
 import 'screens/faq_screen.dart'; // Import the FaqScreen
 import 'screens/profile_settings_screen.dart';
+import 'widgets/auth_wrapper.dart';
 
 
 void main() {
@@ -52,7 +53,7 @@ class MyApp extends StatelessWidget {
         // tested with just a hot reload.
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
       ),
-      home: const LoginScreen(),
+      home: const AuthWrapper(),
       routes: {
         '/home': (context) => const HomeScreen(), // Define Home route
         '/login': (context) => const LoginScreen(),

@@ -3,7 +3,8 @@ import 'dart:io';
 import 'package:image_picker/image_picker.dart';
 import '../widgets/about_us_footer.dart';
 import '../widgets/logo_widget.dart';
-import '../widgets/language_selector.dart';
+import '../widgets/main_drawer.dart';
+import '../services/api_service.dart';
 
 class ProfileSettingsScreen extends StatefulWidget {
   const ProfileSettingsScreen({super.key});
@@ -16,6 +17,12 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
   String selectedTab = 'Profile';
   File? _selectedImage;
   final ImagePicker _picker = ImagePicker();
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+  
+  // Transaction data
+  List<Map<String, dynamic>> _transactions = [];
+  bool _isLoadingTransactions = false;
+  String? _transactionError;
   
   // Form controllers
   final TextEditingController _usernameController = TextEditingController(text: 'crkpeter');
@@ -38,6 +45,66 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
     '2FA Security',
     'Change Password',
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchTransactions();
+  }
+
+  Future<void> _fetchTransactions() async {
+    setState(() {
+      _isLoadingTransactions = true;
+      _transactionError = null;
+    });
+
+    try {
+      final result = await ApiService.getTransactions();
+      
+      if (result['success']) {
+        setState(() {
+          _transactions = List<Map<String, dynamic>>.from(result['data']);
+          _isLoadingTransactions = false;
+        });
+        print('Fetched ${_transactions.length} transactions');
+      } else {
+        setState(() {
+          _isLoadingTransactions = false;
+        });
+        
+        // Handle verification required error
+        if (result['error'] == 'verification_required') {
+          _transactionError = 'Account verification required';
+          // Show toast message
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(result['message'] ?? 'You need to verify your account first. Please logout and re-login'),
+                backgroundColor: Colors.orange,
+                duration: const Duration(seconds: 5),
+                action: SnackBarAction(
+                  label: 'Logout',
+                  textColor: Colors.white,
+                  onPressed: () {
+                    // TODO: Implement logout functionality
+                    Navigator.pushReplacementNamed(context, '/login');
+                  },
+                ),
+              ),
+            );
+          }
+        } else {
+          _transactionError = result['message'] ?? 'Failed to fetch transactions';
+        }
+      }
+    } catch (e) {
+      setState(() {
+        _transactionError = 'An error occurred while fetching transactions';
+        _isLoadingTransactions = false;
+      });
+      print('Error fetching transactions: $e');
+    }
+  }
 
   Future<void> _pickImage() async {
     final XFile? image = await _picker.pickImage(source: ImageSource.gallery);
@@ -66,6 +133,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      key: _scaffoldKey,
       appBar: AppBar(
         backgroundColor: const Color(0xFF14233D),
         leading: IconButton(
@@ -77,12 +145,12 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
           IconButton(
             icon: const Icon(Icons.menu, color: Colors.white),
             onPressed: () {
-              Scaffold.of(context).openDrawer();
+              _scaffoldKey.currentState?.openEndDrawer();
             },
           ),
         ],
       ),
-      drawer: _buildDrawer(),
+      endDrawer: const MainDrawer(),
       body: SingleChildScrollView(
         child: Column(
           children: [
@@ -813,13 +881,24 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'My Transactions',
-            style: TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-              color: Color(0xFF14233D),
-            ),
+          Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  'My Transactions',
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF14233D),
+                  ),
+                ),
+              ),
+              IconButton(
+                onPressed: _fetchTransactions,
+                icon: const Icon(Icons.refresh, color: Color(0xFF00A3F5)),
+                tooltip: 'Refresh Transactions',
+              ),
+            ],
           ),
           const SizedBox(height: 20),
           _buildTransactionsFilters(),
@@ -978,39 +1057,64 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
   }
 
   Widget _buildTransactionsTable() {
-    // Sample transaction data
-    final List<Map<String, String>> transactions = [
-      {
-        'date': '2023-12-25',
-        'type': 'Deposit',
-        'amount': '€1,000.00',
-        'status': 'Completed',
-        'description': 'Referral Bonus',
-      },
-      {
-        'date': '2023-12-20',
-        'type': 'Withdrawal',
-        'amount': '€500.00',
-        'status': 'Pending',
-        'description': 'Virtual Card Payment',
-      },
-      {
-        'date': '2023-12-15',
-        'type': 'Transfer',
-        'amount': '€200.00',
-        'status': 'Completed',
-        'description': 'Bank Transfer',
-      },
-      {
-        'date': '2023-12-10',
-        'type': 'Deposit',
-        'amount': '€100.00',
-        'status': 'Completed',
-        'description': 'Referral Bonus',
-      },
-    ];
+    if (_isLoadingTransactions) {
+      return const Center(child: CircularProgressIndicator());
+    }
 
-    if (transactions.isEmpty) {
+    if (_transactionError != null) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(20.0),
+          child: Column(
+            children: [
+              Icon(
+                _transactionError == 'Account verification required' 
+                    ? Icons.verified_user 
+                    : Icons.error_outline,
+                size: 48,
+                color: _transactionError == 'Account verification required' 
+                    ? Colors.orange 
+                    : Colors.red,
+              ),
+              const SizedBox(height: 16),
+              Text(
+                _transactionError!,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 16,
+                  color: _transactionError == 'Account verification required' 
+                      ? Colors.orange.shade700 
+                      : Colors.red,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              if (_transactionError == 'Account verification required') ...[
+                const SizedBox(height: 8),
+                const Text(
+                  'Please verify your account to view transactions',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: Colors.grey,
+                  ),
+                ),
+              ],
+              const SizedBox(height: 16),
+              ElevatedButton(
+                onPressed: _fetchTransactions,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF00A3F5),
+                  foregroundColor: Colors.white,
+                ),
+                child: const Text('Retry'),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    if (_transactions.isEmpty) {
       return Container(
         width: double.infinity,
         padding: const EdgeInsets.all(40),
@@ -1058,37 +1162,80 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
           DataColumn(label: Text('Status')),
           DataColumn(label: Text('Description')),
         ],
-        rows: transactions.map((transaction) => DataRow(
+        rows: _transactions.map((transaction) => DataRow(
           cells: [
-            DataCell(Text(transaction['date']!)),
-            DataCell(Text(transaction['type']!)),
-            DataCell(Text(transaction['amount']!)),
+            DataCell(Text(_formatDate(transaction['date']))),
+            DataCell(Text(_capitalizeFirst(transaction['type']))),
+            DataCell(Text('€${_formatAmount(transaction['amount'])}')),
             DataCell(
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: transaction['status'] == 'Completed' 
-                      ? Colors.green.shade100 
-                      : Colors.orange.shade100,
+                  color: _getStatusColor(transaction['status']).withOpacity(0.1),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
-                  transaction['status']!,
+                  _capitalizeFirst(transaction['status']),
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
-                    color: transaction['status'] == 'Completed' 
-                        ? Colors.green.shade700 
-                        : Colors.orange.shade700,
+                    color: _getStatusColor(transaction['status']),
                   ),
                 ),
               ),
             ),
-            DataCell(Text(transaction['description']!)),
+            DataCell(Text(_getTransactionDescription(transaction['type']))),
           ],
         )).toList(),
       ),
     );
+  }
+
+  String _formatDate(String? dateString) {
+    if (dateString == null) return 'N/A';
+    try {
+      final date = DateTime.parse(dateString);
+      return '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
+    } catch (e) {
+      return dateString;
+    }
+  }
+
+  String _formatAmount(dynamic amount) {
+    if (amount == null) return '0.00';
+    final numAmount = double.tryParse(amount.toString()) ?? 0.0;
+    return numAmount.toStringAsFixed(2);
+  }
+
+  String _capitalizeFirst(String? text) {
+    if (text == null || text.isEmpty) return 'N/A';
+    return text[0].toUpperCase() + text.substring(1).toLowerCase();
+  }
+
+  Color _getStatusColor(String? status) {
+    switch (status?.toLowerCase()) {
+      case 'completed':
+        return Colors.green;
+      case 'pending':
+        return Colors.orange;
+      case 'failed':
+        return Colors.red;
+      default:
+        return Colors.grey;
+    }
+  }
+
+  String _getTransactionDescription(String? type) {
+    switch (type?.toLowerCase()) {
+      case 'deposit':
+        return 'Account Deposit';
+      case 'withdraw':
+        return 'Account Withdrawal';
+      case 'transfer':
+        return 'Account Transfer';
+      default:
+        return 'Transaction';
+    }
   }
 
   Widget _build2FASecurityContent() {
@@ -1652,78 +1799,6 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
           ),
         ),
       ],
-    );
-  }
-
-  Widget _buildDrawer() {
-    return Drawer(
-      child: Container(
-        color: const Color(0xFF14233D),
-        child: ListView(
-          padding: EdgeInsets.zero,
-          children: [
-            DrawerHeader(
-              decoration: const BoxDecoration(
-                color: Color(0xFF14233D),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const LogoWidget(),
-                  const SizedBox(height: 20),
-                  LanguageSelector(
-                    onLanguageChanged: (language) {
-                      // Handle language change
-                    },
-                  ),
-                ],
-              ),
-            ),
-            ListTile(
-              leading: const Icon(Icons.home, color: Colors.white),
-              title: const Text('Home', style: TextStyle(color: Colors.white)),
-              onTap: () => Navigator.pushNamed(context, '/home'),
-            ),
-            ListTile(
-              leading: const Icon(Icons.info, color: Colors.white),
-              title: const Text('About Us', style: TextStyle(color: Colors.white)),
-              onTap: () => Navigator.pushNamed(context, '/about-us'),
-            ),
-            ListTile(
-              leading: const Icon(Icons.work, color: Colors.white),
-              title: const Text('Services', style: TextStyle(color: Colors.white)),
-              onTap: () {
-                // TODO: Navigate to Services
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.question_answer, color: Colors.white),
-              title: const Text('FAQ', style: TextStyle(color: Colors.white)),
-              onTap: () => Navigator.pushNamed(context, '/faq'),
-            ),
-            ListTile(
-              leading: const Icon(Icons.contact_support, color: Colors.white),
-              title: const Text('Contact', style: TextStyle(color: Colors.white)),
-              onTap: () => Navigator.pushNamed(context, '/contact'),
-            ),
-            const Divider(color: Colors.white54),
-            ListTile(
-              leading: const Icon(Icons.login, color: Colors.white),
-              title: const Text('Sign In', style: TextStyle(color: Colors.white)),
-              onTap: () {
-                // TODO: Navigate to Sign In
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.person_add, color: Colors.white),
-              title: const Text('Sign Up', style: TextStyle(color: Colors.white)),
-              onTap: () {
-                // TODO: Navigate to Sign Up
-              },
-            ),
-          ],
-        ),
-      ),
     );
   }
 } 
