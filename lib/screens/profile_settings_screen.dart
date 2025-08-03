@@ -885,12 +885,12 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
             children: [
               const Expanded(
                 child: Text(
-                  'My Transactions',
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF14233D),
-                  ),
+            'My Transactions',
+            style: TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF14233D),
+            ),
                 ),
               ),
               IconButton(
