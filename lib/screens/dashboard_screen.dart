@@ -2,11 +2,102 @@ import 'package:flutter/material.dart';
 import '../widgets/logo_widget.dart';
 import '../widgets/header_image_title.dart';
 import '../widgets/main_drawer.dart';
+import '../services/auth_service.dart';
+import '../services/api_service.dart';
 
-class DashboardScreen extends StatelessWidget {
-  DashboardScreen({super.key});
+class DashboardScreen extends StatefulWidget {
+  const DashboardScreen({super.key});
 
+  @override
+  State<DashboardScreen> createState() => _DashboardScreenState();
+}
+
+class _DashboardScreenState extends State<DashboardScreen> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+  
+  // Balance data
+  double _balance = 0.0;
+  bool _isLoadingBalance = true;
+  String? _balanceError;
+  String _accountNumber = 'BG74TRHU0405012479097V'; // Default account number
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchBalance();
+  }
+
+  Future<void> _fetchBalance() async {
+    setState(() {
+      _isLoadingBalance = true;
+      _balanceError = null;
+    });
+
+    try {
+      final result = await ApiService.getBalance();
+      
+      if (result['success']) {
+        setState(() {
+          _balance = (result['balance'] as num).toDouble();
+          _isLoadingBalance = false;
+        });
+        print('Fetched balance: $_balance');
+        
+        // Show fallback message if using fallback balance
+        if (result['isFallback'] == true && mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Balance API not ready yet. Showing fallback balance.'),
+              backgroundColor: Colors.blue,
+              duration: Duration(seconds: 3),
+            ),
+          );
+        }
+      } else {
+        setState(() {
+          _isLoadingBalance = false;
+        });
+        
+        // Handle verification required error
+        if (result['error'] == 'verification_required') {
+          _balanceError = 'Account verification required';
+          // Show toast message
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(result['message'] ?? 'You need to verify your account first. Please logout and re-login'),
+                backgroundColor: Colors.orange,
+                duration: const Duration(seconds: 5),
+                action: SnackBarAction(
+                  label: 'Logout',
+                  textColor: Colors.white,
+                  onPressed: () {
+                    Navigator.pushReplacementNamed(context, '/login');
+                  },
+                ),
+              ),
+            );
+          }
+        } else {
+          _balanceError = result['message'] ?? 'Failed to fetch balance';
+        }
+      }
+    } catch (e) {
+      setState(() {
+        _balanceError = 'An error occurred while fetching balance';
+        _isLoadingBalance = false;
+      });
+      print('Error fetching balance: $e');
+    }
+  }
+
+  String _formatBalance(double balance) {
+    // Format balance with commas for thousands and 2 decimal places
+    return balance.toStringAsFixed(2).replaceAllMapped(
+      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+      (Match match) => '${match[1]},',
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -21,6 +112,15 @@ class DashboardScreen extends StatelessWidget {
         foregroundColor: Colors.white,
         elevation: 0,
         actions: [
+          IconButton(
+            icon: const Icon(Icons.logout),
+            onPressed: () async {
+              await AuthService.logout();
+              if (context.mounted) {
+                Navigator.pushReplacementNamed(context, '/login');
+              }
+            },
+          ),
           IconButton(
             icon: const Icon(Icons.menu),
             onPressed: () {
@@ -78,10 +178,50 @@ class DashboardScreen extends StatelessWidget {
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
-                        children: const [
-                          Text('34,548,947.00 EUR', style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold)),
-                          SizedBox(height: 8),
-                          Text('BG74TRHU0405012479097V', style: TextStyle(color: Colors.white70)),
+                        children: [
+                          if (_isLoadingBalance)
+                            const Row(
+                              children: [
+                                SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                  ),
+                                ),
+                                SizedBox(width: 12),
+                                Text(
+                                  'Loading balance...',
+                                  style: TextStyle(color: Colors.white, fontSize: 18),
+                                ),
+                              ],
+                            )
+                          else if (_balanceError != null)
+                            Row(
+                              children: [
+                                const Icon(Icons.error_outline, color: Colors.orange, size: 20),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    _balanceError!,
+                                    style: const TextStyle(color: Colors.orange, fontSize: 16),
+                                  ),
+                                ),
+                                IconButton(
+                                  icon: const Icon(Icons.refresh, color: Colors.white),
+                                  onPressed: _fetchBalance,
+                                  tooltip: 'Refresh Balance',
+                                ),
+                              ],
+                            )
+                          else
+                            Text(
+                              '${_formatBalance(_balance)} EUR',
+                              style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold),
+                            ),
+                          const SizedBox(height: 8),
+                          Text(_accountNumber, style: const TextStyle(color: Colors.white70)),
                         ],
                       ),
                     ),

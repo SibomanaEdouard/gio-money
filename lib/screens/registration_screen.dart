@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'dart:math';
+import '../services/api_service.dart';
+import '../services/auth_service.dart';
+import '../services/captcha_service.dart';
 
 class RegistrationScreen extends StatefulWidget {
   const RegistrationScreen({super.key});
@@ -11,6 +15,49 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
   bool _agreed = false;
   bool _passwordVisible = false;
   bool _confirmPasswordVisible = false;
+  bool _isLoading = false;
+  String _currentCaptcha = '';
+  
+  // Form controllers
+  final TextEditingController _firstNameController = TextEditingController();
+  final TextEditingController _lastNameController = TextEditingController();
+  final TextEditingController _emailController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
+  final TextEditingController _confirmPasswordController = TextEditingController();
+  final TextEditingController _captchaController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _checkAuthStatus();
+    _generateCaptcha();
+  }
+
+  void _generateCaptcha() {
+    setState(() {
+      _currentCaptcha = CaptchaService.generateCaptcha();
+    });
+    // Debug: Print captcha for testing
+    print('Generated Captcha: $_currentCaptcha');
+  }
+
+  Future<void> _checkAuthStatus() async {
+    final isLoggedIn = await AuthService.isLoggedIn();
+    if (isLoggedIn && mounted) {
+      Navigator.pushReplacementNamed(context, '/dashboard');
+    }
+  }
+
+  @override
+  void dispose() {
+    _firstNameController.dispose();
+    _lastNameController.dispose();
+    _emailController.dispose();
+    _passwordController.dispose();
+    _confirmPasswordController.dispose();
+    _captchaController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -26,6 +73,18 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
           'Create New Account',
           style: TextStyle(color: Colors.white),
         ),
+        actions: [
+          // Debug logout button for testing
+          IconButton(
+            icon: const Icon(Icons.logout, color: Colors.white),
+            onPressed: () async {
+              await AuthService.logout();
+              if (mounted) {
+                Navigator.pushReplacementNamed(context, '/login');
+              }
+            },
+          ),
+        ],
       ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -118,19 +177,19 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
               const SizedBox(height: 16),
               // First Name Field with red asterisk
               _buildLabel('First Name'),
-              _buildTextField('First Name'),
+              _buildTextField('First Name', controller: _firstNameController),
               const SizedBox(height: 10),
               _buildLabel('Last Name'),
-              _buildTextField('Last Name'),
+              _buildTextField('Last Name', controller: _lastNameController),
               const SizedBox(height: 10),
               _buildLabel('E-Mail Address'),
-              _buildTextField('E-Mail Address'),
+              _buildTextField('E-Mail Address', controller: _emailController),
               const SizedBox(height: 10),
               _buildLabel('Password'),
-              _buildTextField('Password', obscureText: true),
+              _buildTextField('Password', obscureText: true, controller: _passwordController),
               const SizedBox(height: 10),
               _buildLabel('Confirm Password'),
-              _buildTextField('Confirm Password', obscureText: true),
+              _buildTextField('Confirm Password', obscureText: true, controller: _confirmPasswordController),
               const SizedBox(height: 10),
 
               // Captcha Section
@@ -147,20 +206,38 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Row(
-                      children: const [
-                        Text('8', style: TextStyle(color: Colors.lightBlue, fontSize: 22, letterSpacing: 2)),
-                        SizedBox(width: 8),
-                        Text('6', style: TextStyle(color: Colors.lightBlue, fontSize: 22, letterSpacing: 2)),
-                        SizedBox(width: 8),
-                        Text('6', style: TextStyle(color: Colors.lightBlue, fontSize: 22, letterSpacing: 2)),
-                      ],
+                      children: _currentCaptcha.split('').asMap().entries.map((entry) {
+                        final index = entry.key;
+                        final digit = entry.value;
+                        final random = Random(index); // Use index for consistent rotation
+                        final rotation = (random.nextDouble() - 0.5) * 0.3; // Random rotation between -15 and +15 degrees
+                        
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          child: Transform.rotate(
+                            angle: rotation,
+                            child: Text(
+                              digit,
+                              style: const TextStyle(
+                                color: Colors.lightBlue,
+                                fontSize: 22,
+                                letterSpacing: 2,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                        );
+                      }).toList(),
                     ),
-                    Icon(Icons.refresh, color: Colors.lightBlue),
+                    IconButton(
+                      icon: const Icon(Icons.refresh, color: Colors.lightBlue),
+                      onPressed: _generateCaptcha,
+                    ),
                   ],
                 ),
               ),
               const SizedBox(height: 10),
-              _buildTextField('Enter Captcha'),
+              _buildTextField('Enter Captcha', controller: _captchaController),
               const SizedBox(height: 16),
 
               // Agreement Section
@@ -214,12 +291,21 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                     // Force white text even when disabled
                     disabledForegroundColor: Colors.white.withOpacity(0.7),
                   ),
-                  onPressed: _agreed
-                      ? () {
-                          // Handle registration logic
+                  onPressed: _agreed && !_isLoading
+                      ? () async {
+                          await _handleRegistration();
                         }
                       : null,
-                  child: const Text('Register'),
+                  child: _isLoading
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                          ),
+                        )
+                      : const Text('Register'),
                 ),
               ),
               const SizedBox(height: 10),
@@ -247,12 +333,111 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
     );
   }
 
+  // Handle registration
+  Future<void> _handleRegistration() async {
+    // Validate form
+    if (_firstNameController.text.isEmpty ||
+        _lastNameController.text.isEmpty ||
+        _emailController.text.isEmpty ||
+        _passwordController.text.isEmpty ||
+        _confirmPasswordController.text.isEmpty) {
+      _showErrorSnackBar('Please fill in all required fields');
+      return;
+    }
+
+    if (_passwordController.text != _confirmPasswordController.text) {
+      _showErrorSnackBar('Passwords do not match');
+      return;
+    }
+
+    if (!_agreed) {
+      _showErrorSnackBar('Please agree to the terms and conditions');
+      return;
+    }
+
+    if (!CaptchaService.validateCaptcha(_captchaController.text)) {
+      _showErrorSnackBar('Invalid captcha');
+      return;
+    }
+
+    setState(() {
+      _isLoading = true;
+    });
+
+    try {
+      final result = await ApiService.register(
+        firstName: _firstNameController.text,
+        lastName: _lastNameController.text,
+        email: _emailController.text,
+        password: _passwordController.text,
+        passwordConfirmation: _confirmPasswordController.text,
+        agree: _agreed,
+      );
+
+      setState(() {
+        _isLoading = false;
+      });
+
+      // Debug: Print the result
+      print('Registration Result: $result');
+
+      if (result['success']) {
+        // Show success message and navigate to dashboard
+        if (mounted) {
+          // Store the access token for future API calls
+          final token = result['token'];
+          final user = result['user'];
+          
+          // Save authentication data
+          await AuthService.saveAuthData(token: token, user: user);
+          
+          print('Registration successful!');
+          print('Access Token: $token');
+          print('User: $user');
+          
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Registration successful! Welcome to Gio Money.'),
+              backgroundColor: Colors.green,
+            ),
+          );
+          Navigator.pushReplacementNamed(context, '/dashboard');
+        }
+      } else {
+        // Show error messages
+        final errors = result['errors'] as List<dynamic>;
+        String errorMessage = 'Something went wrong';
+        
+        if (errors.isNotEmpty) {
+          errorMessage = errors.join(', ');
+        }
+        
+        _showErrorSnackBar(errorMessage);
+      }
+    } catch (e) {
+      setState(() {
+        _isLoading = false;
+      });
+      _showErrorSnackBar('An error occurred during registration');
+    }
+  }
+
+  void _showErrorSnackBar(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: Colors.red,
+      ),
+    );
+  }
+
   // Helper for styled text field
-  Widget _buildTextField(String label, {bool obscureText = false}) {
+  Widget _buildTextField(String label, {bool obscureText = false, TextEditingController? controller}) {
     bool isPassword = label == 'Password';
     bool isConfirmPassword = label == 'Confirm Password';
 
     return TextFormField(
+      controller: controller,
       obscureText: isPassword
           ? !_passwordVisible
           : isConfirmPassword
