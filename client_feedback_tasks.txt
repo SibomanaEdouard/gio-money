@@ -1,0 +1,342 @@
+GIO MONEY APP - CLIENT FEEDBACK & TASK BREAKDOWN
+==============================================
+
+DATE: January 2025
+STATUS: Issues identified by client - needs immediate attention
+
+==============================================
+📋 EXECUTIVE SUMMARY
+==============================================
+
+🔴 CRITICAL ISSUES FOUND:
+• Security vulnerability: User data mixing between accounts
+• Most app functionality not working (15+ broken features)  
+• Only 4 APIs implemented out of ~20 needed
+• No app branding/logo configured properly
+
+📊 CURRENT STATE:
+• ✅ Working: Login, Registration, Basic Balance, Transaction History
+• ❌ Broken: Deposit, Withdraw, FDR, DPS, Loans, Transfers, Settings, Apply buttons
+• ⚠️ Using: Sample data everywhere instead of real APIs
+
+⏱️ ESTIMATED WORK:
+• Backend APIs: 55-115 hours (1.5-3 weeks)
+• Frontend Integration: 38-61 hours (1-1.5 weeks)  
+• Total Project: 93-176 hours (3-5 weeks)
+
+💰 BUDGET IMPACT:
+• High: Most core banking functionality needs to be built
+• Security fix is urgent and should be done immediately
+• Recommend parallel development to meet timeline
+
+ISSUES CATEGORIZED BY PRIORITY & FUNCTIONALITY:
+
+==============================================
+🔴 CRITICAL ISSUES (App Functionality Broken)
+==============================================
+
+1. ACCOUNT MANAGEMENT
+   - ❌ Create new account not working
+   - ❌ No balance API ready yet when access
+   - ❌ Profile data mixing with other user (Ukkyoh) - SECURITY ISSUE!
+   
+   APIs NEEDED:
+   - POST /api/auth/register
+   - GET /api/user/balance
+   - GET /api/user/profile
+   - PUT /api/user/profile
+   - Authentication/authorization fixes
+
+2. FINANCIAL OPERATIONS  
+   - ❌ Deposit not working
+   - ❌ Withdrawal not working
+   - ❌ Details on withdrawals not working
+   - ❌ Transfer option not working
+   
+   APIs NEEDED:
+   - POST /api/deposit
+   - GET /api/deposit/history
+   - POST /api/withdraw
+   - GET /api/withdraw/history
+   - GET /api/withdraw/details/{id}
+   - POST /api/transfer/internal
+   - POST /api/transfer/external
+   - GET /api/transfer/history
+
+3. INVESTMENT PRODUCTS
+   - ❌ FDR details not showing (the 3 points/plans)
+   - ❌ DPS same issue as FDR
+   - ❌ Loan plans not working
+   - ❌ "For no apply" (Apply buttons not working)
+   
+   APIs NEEDED:
+   - GET /api/fdr/plans
+   - GET /api/fdr/user-investments
+   - POST /api/fdr/apply
+   - GET /api/dps/plans  
+   - GET /api/dps/user-investments
+   - POST /api/dps/apply
+   - GET /api/loan/plans
+   - GET /api/loan/user-loans
+   - POST /api/loan/apply
+
+==============================================
+🟡 MEDIUM PRIORITY (UI/UX Issues)
+==============================================
+
+4. BRANDING & VISUAL
+   - ❌ No logo in app (icon)
+   - ❌ No logo when entering the app
+   
+   SOLUTION NEEDED:
+   - Update app icon in all platform configurations
+   - Add logo to splash screen/login screen
+   - Ensure brand consistency
+
+5. SETTINGS & SUPPORT
+   - ❌ Settings not working
+   - ❌ Help and support needs improvement
+   
+   APIs NEEDED:
+   - GET /api/user/settings
+   - PUT /api/user/settings
+   - POST /api/support/contact (email form to gio@gio.money)
+   
+   RECOMMENDATION:
+   - Simple contact form instead of complex support system
+   - Direct email integration to gio@gio.money
+
+==============================================
+📋 CURRENT API STATUS & DEVELOPMENT ROADMAP
+==============================================
+
+✅ CURRENTLY IMPLEMENTED APIs:
+- POST /api/register (WORKING)
+- POST /api/login (WORKING) 
+- GET /api/balance (WORKING - but has 404 fallback)
+- GET /api/transactions (WORKING - but has verification issues)
+
+❌ MISSING APIs THAT NEED TO BE BUILT:
+
+AUTHENTICATION & USER MANAGEMENT:
+- POST /api/auth/logout
+- GET /api/user/profile  
+- PUT /api/user/profile
+- GET /api/user/settings
+- PUT /api/user/settings
+
+FINANCIAL TRANSACTIONS:
+- POST /api/deposit
+- GET /api/deposit/history
+- GET /api/deposit/methods
+- POST /api/withdraw
+- GET /api/withdraw/history
+- GET /api/withdraw/details/{id}
+- POST /api/transfer/internal
+- POST /api/transfer/external  
+- GET /api/transfer/history
+- GET /api/transfer/beneficiaries
+- POST /api/transfer/beneficiaries
+
+INVESTMENT PRODUCTS:
+- GET /api/fdr/plans
+- GET /api/fdr/user-investments
+- POST /api/fdr/apply
+- GET /api/dps/plans
+- GET /api/dps/user-investments  
+- POST /api/dps/apply
+- GET /api/loan/plans
+- GET /api/loan/user-loans
+- POST /api/loan/apply
+
+SUPPORT & UTILITIES:
+- POST /api/support/contact
+- GET /api/app/config
+- GET /api/branches
+- GET /api/faq
+
+🔍 CODE ANALYSIS FINDINGS:
+
+1. HARDCODED DATA ISSUES:
+   - Profile screen has hardcoded user data for "Pedro Maria Aliseda Cerrato"
+   - This appears to be mixing with "Ukkyoh" data (mentioned by client)
+   - All buttons show `onPressed: () {}` (no functionality)
+
+2. STATIC DATA EVERYWHERE:
+   - FDR plans are hardcoded in UI
+   - DPS plans are hardcoded in UI  
+   - Withdrawal history uses sample data (_withdrawData)
+   - Virtual cards use sample data
+   - Support tickets use sample data
+   - Referral data is hardcoded
+
+3. NON-FUNCTIONAL BUTTONS:
+   - "Deposit Now" button (lines 45, 84 in deposit.dart)
+   - "Withdraw Money" button (lines 46, 75 in withdraw_screen.dart)
+   - "Apply Now" buttons in FDR plans (line 172 in fdr_plan_screen.dart)
+   - All "Details" buttons in withdrawal screen
+   - All filter and search buttons
+
+==============================================
+📱 DETAILED FRONTEND ISSUES FOUND
+==============================================
+
+1. APP BRANDING:
+   - No app icon configured properly
+   - Logo missing from splash/entry screens  
+   - Need to update pubspec.yaml and platform configs
+
+2. PROFILE DATA MIXING (CRITICAL SECURITY ISSUE):
+   File: lib/screens/profile_settings_screen.dart
+   - Line 28: hardcoded username 'crkpeter'
+   - Line 29: hardcoded email 'peterwilton003@gmail.com' 
+   - Line 32-37: hardcoded personal data for "Pedro Maria Aliseda Cerrato"
+   - This data is showing for ALL users (mixing with Ukkyoh's data)
+
+3. NON-FUNCTIONAL BUTTONS (onPressed: () {}):
+   - Deposit Screen: "Deposit Now" (deposit.dart:45, 84)
+   - Withdraw Screen: "Withdraw Money" (withdraw_screen.dart:46, 75)
+   - Withdraw Screen: "Details" buttons (withdraw_screen.dart:224)
+   - FDR Plan Screen: "Apply Now" (fdr_plan_screen.dart:172)
+   - All search and filter buttons across screens
+
+4. MISSING API INTEGRATIONS:
+   - FDR plans screen shows static data, no Apply functionality
+   - DPS plans screen is mostly empty (dps_plan_screen.dart:74)
+   - Loan plans not implemented
+   - Transfer screens not functional
+
+==============================================
+🏗️ IMPLEMENTATION PHASES
+==============================================
+
+PHASE 1 - CRITICAL SECURITY & BASIC FUNCTIONALITY (Week 1):
+Priority: URGENT
+- ❗ Fix profile data mixing security issue 
+- ❗ Fix account creation (registration API seems to work, but UI might have issues)
+- ❗ Implement proper user profile API integration
+- ❗ Add app logo and branding
+- ❗ Fix balance API (currently uses 404 fallback)
+
+PHASE 2 - CORE BANKING OPERATIONS (Week 2):
+Priority: HIGH  
+- ✅ Build deposit API and connect to "Deposit Now" buttons
+- ✅ Build withdrawal API and connect to "Withdraw Money" buttons  
+- ✅ Build withdrawal details API for "Details" buttons
+- ✅ Implement proper transaction history (replace sample data)
+- ✅ Add loading states and error handling
+
+PHASE 3 - INVESTMENT PRODUCTS (Week 3):  
+Priority: MEDIUM
+- ✅ Build FDR APIs (plans, apply, user investments)
+- ✅ Build DPS APIs (plans, apply, user investments)  
+- ✅ Connect "Apply Now" buttons to real functionality
+- ✅ Build loan APIs and screens
+- ✅ Replace all static data with real API calls
+
+PHASE 4 - TRANSFERS & ADVANCED FEATURES (Week 4):
+Priority: MEDIUM
+- ✅ Build transfer APIs (internal/external)
+- ✅ Implement beneficiary management
+- ✅ Build settings functionality  
+- ✅ Improve support system with email form
+
+==============================================
+🚨 IMMEDIATE ACTIONS REQUIRED
+==============================================
+
+1. 🔴 CRITICAL SECURITY FIX: Remove hardcoded user data from profile_settings_screen.dart
+2. 🔴 Fix app icon and logo display issues
+3. 🔴 Connect registration screen to proper API calls
+4. 🔴 Build missing APIs starting with deposit/withdraw
+5. 🔴 Replace all `onPressed: () {}` with proper functionality
+6. 🔴 Remove all sample/static data and connect to real APIs
+
+==============================================
+🛠️ SPECIFIC TECHNICAL TASKS
+==============================================
+
+BACKEND API TASKS:
+1. Build deposit API endpoint (/api/deposit)
+2. Build withdrawal API endpoint (/api/withdraw) 
+3. Build withdrawal details API (/api/withdraw/details/{id})
+4. Build FDR APIs (/api/fdr/plans, /api/fdr/apply, /api/fdr/user-investments)
+5. Build DPS APIs (/api/dps/plans, /api/dps/apply, /api/dps/user-investments)
+6. Build loan APIs (/api/loan/plans, /api/loan/apply, /api/loan/user-loans)
+7. Build transfer APIs (/api/transfer/internal, /api/transfer/external)
+8. Build user profile APIs (/api/user/profile GET/PUT)
+9. Build settings APIs (/api/user/settings GET/PUT)
+10. Build support contact API (/api/support/contact)
+
+FRONTEND FLUTTER TASKS:  
+1. Fix hardcoded profile data (replace with API calls)
+2. Add app icon to all platform configurations
+3. Connect all "Apply Now" buttons to API calls
+4. Connect "Deposit Now" buttons to deposit API
+5. Connect "Withdraw Money" buttons to withdraw API  
+6. Connect "Details" buttons to withdrawal details API
+7. Replace withdrawal sample data with API data
+8. Add loading states for all API calls
+9. Add proper error handling and user feedback
+10. Implement settings screen functionality
+11. Add email contact form for support
+
+IMMEDIATE BUG FIXES:
+1. Remove hardcoded user data from profile_settings_screen.dart lines 28-37
+2. Replace sample data arrays with API calls
+3. Fix all `onPressed: () {}` buttons 
+4. Add proper logo display on app entry
+
+==============================================
+⏱️ WORK ARRANGEMENT & ESTIMATES  
+==============================================
+
+BACKEND DEVELOPMENT ESTIMATE:
+- API Development: 15-20 APIs needed × 2-4 hours each = 30-80 hours
+- Database schema updates: 10-15 hours
+- Testing and debugging: 15-20 hours
+- TOTAL BACKEND: 55-115 hours (1.5-3 weeks)
+
+FRONTEND DEVELOPMENT ESTIMATE:
+- Fix security issues: 2-4 hours (URGENT)
+- Connect existing buttons to APIs: 15-25 hours
+- Replace static data with API calls: 10-15 hours  
+- Add loading states and error handling: 8-12 hours
+- App branding and logo fixes: 3-5 hours
+- TOTAL FRONTEND: 38-61 hours (1-1.5 weeks)
+
+SUGGESTED WORK SPLIT:
+Option A - Sequential Development:
+1. Week 1: Backend API development
+2. Week 2: Frontend integration  
+3. Week 3: Testing and polish
+
+Option B - Parallel Development:
+1. Backend developer: Focus on APIs
+2. Frontend developer: Fix security issues, then integrate as APIs become ready
+3. Both work simultaneously for faster delivery
+
+==============================================
+📞 CLIENT COMMUNICATION
+==============================================
+
+CONTACT FOR CLARIFICATION:
+- Email: gio@gio.money  
+- Need clarification on data mixing issue with "Ukkyoh"
+- Confirm priority order of features
+- Discuss timeline expectations
+- Clarify budget and resource allocation
+
+QUESTIONS FOR CLIENT:
+1. What user data should actually be shown in profile? (Currently shows Pedro Maria's data)
+2. Are the FDR/DPS/Loan plan details correct as shown on website?
+3. Do you have backend developers available or need full-stack work?
+4. What's the target launch date for these fixes?
+5. Are there any specific payment gateways that need priority integration?
+
+NEXT STEPS:
+1. Get client approval on task prioritization
+2. Assign backend and frontend developers  
+3. Set up development environment and API documentation
+4. Begin with CRITICAL security fixes immediately
+5. Establish daily progress check-ins

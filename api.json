@@ -1,0 +1,1889 @@
+{
+    "info": {
+      "name": "Gio Money Laravel API",
+      "description": "Complete API collection for Gio Money Banking Application",
+      "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "variable": [
+      {
+        "key": "baseUrl",
+        "value": "http://localhost:8000/api",
+        "type": "string"
+      },
+      {
+        "key": "token",
+        "value": "",
+        "type": "string"
+      }
+    ],
+    "auth": {
+      "type": "bearer",
+      "bearer": [
+        {
+          "key": "token",
+          "value": "{{token}}",
+          "type": "string"
+        }
+      ]
+    },
+    "item": [
+      {
+        "name": "Authentication",
+        "item": [
+          {
+            "name": "Login",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"username\": \"john_doe\",\n  \"password\": \"password123\"\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/login",
+                "host": ["{{baseUrl}}"],
+                "path": ["login"]
+              }
+            }
+          },
+          {
+            "name": "Register",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"firstname\": \"John\",\n  \"lastname\": \"Doe\",\n  \"email\": \"john@example.com\",\n  \"mobile\": \"1234567890\",\n  \"password\": \"password123\",\n  \"password_confirmation\": \"password123\",\n  \"country_code\": \"US\",\n  \"mobile_code\": \"+1\",\n  \"country\": \"United States\"\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/register",
+                "host": ["{{baseUrl}}"],
+                "path": ["register"]
+              }
+            }
+          },
+          {
+            "name": "Forgot Password - Send Email",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"value\": \"john@example.com\"\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/password/email",
+                "host": ["{{baseUrl}}"],
+                "path": ["password", "email"]
+              }
+            }
+          },
+          {
+            "name": "Forgot Password - Verify Code",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"email\": \"john@example.com\",\n  \"code\": \"123456\"\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/password/verify-code",
+                "host": ["{{baseUrl}}"],
+                "path": ["password", "verify-code"]
+              }
+            }
+          },
+          {
+            "name": "Reset Password",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"token\": \"reset_token_here\",\n  \"email\": \"john@example.com\",\n  \"password\": \"newpassword123\",\n  \"password_confirmation\": \"newpassword123\"\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/password/reset",
+                "host": ["{{baseUrl}}"],
+                "path": ["password", "reset"]
+              }
+            }
+          },
+          {
+            "name": "Check Token",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"token\": \"your_auth_token_here\"\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/check-token",
+                "host": ["{{baseUrl}}"],
+                "path": ["check-token"]
+              }
+            }
+          },
+          {
+            "name": "Social Login",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"provider\": \"google\",\n  \"access_token\": \"social_access_token\"\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/social-login",
+                "host": ["{{baseUrl}}"],
+                "path": ["social-login"]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "General App",
+        "item": [
+          {
+            "name": "General Settings",
+            "request": {
+              "method": "GET",
+              "url": {
+                "raw": "{{baseUrl}}/general-setting",
+                "host": ["{{baseUrl}}"],
+                "path": ["general-setting"]
+              }
+            }
+          },
+          {
+            "name": "Get Countries",
+            "request": {
+              "method": "GET",
+              "url": {
+                "raw": "{{baseUrl}}/get-countries",
+                "host": ["{{baseUrl}}"],
+                "path": ["get-countries"]
+              }
+            }
+          },
+          {
+            "name": "Get Language",
+            "request": {
+              "method": "GET",
+              "url": {
+                "raw": "{{baseUrl}}/language/en",
+                "host": ["{{baseUrl}}"],
+                "path": ["language", "en"]
+              }
+            }
+          },
+          {
+            "name": "Policies",
+            "request": {
+              "method": "GET",
+              "url": {
+                "raw": "{{baseUrl}}/policies",
+                "host": ["{{baseUrl}}"],
+                "path": ["policies"]
+              }
+            }
+          },
+          {
+            "name": "FAQ",
+            "request": {
+              "method": "GET",
+              "url": {
+                "raw": "{{baseUrl}}/faq",
+                "host": ["{{baseUrl}}"],
+                "path": ["faq"]
+              }
+            }
+          },
+          {
+            "name": "KYC Content",
+            "request": {
+              "method": "GET",
+              "url": {
+                "raw": "{{baseUrl}}/kyc-content",
+                "host": ["{{baseUrl}}"],
+                "path": ["kyc-content"]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "User Management",
+        "item": [
+          {
+            "name": "Dashboard",
+            "request": {
+              "method": "GET",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                }
+              ],
+              "url": {
+                "raw": "{{baseUrl}}/dashboard",
+                "host": ["{{baseUrl}}"],
+                "path": ["dashboard"]
+              }
+            }
+          },
+          {
+            "name": "User Info",
+            "request": {
+              "method": "GET",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                }
+              ],
+              "url": {
+                "raw": "{{baseUrl}}/user-info",
+                "host": ["{{baseUrl}}"],
+                "path": ["user-info"]
+              }
+            }
+          },
+          {
+            "name": "Complete Profile",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "multipart/form-data"
+                }
+              ],
+              "body": {
+                "mode": "formdata",
+                "formdata": [
+                  {
+                    "key": "username",
+                    "value": "john_doe123",
+                    "type": "text"
+                  },
+                  {
+                    "key": "country_code",
+                    "value": "US",
+                    "type": "text"
+                  },
+                  {
+                    "key": "country",
+                    "value": "United States",
+                    "type": "text"
+                  },
+                  {
+                    "key": "mobile_code",
+                    "value": "+1",
+                    "type": "text"
+                  },
+                  {
+                    "key": "mobile",
+                    "value": "1234567890",
+                    "type": "text"
+                  },
+                  {
+                    "key": "address",
+                    "value": "123 Main St",
+                    "type": "text"
+                  },
+                  {
+                    "key": "city",
+                    "value": "New York",
+                    "type": "text"
+                  },
+                  {
+                    "key": "state",
+                    "value": "NY",
+                    "type": "text"
+                  },
+                  {
+                    "key": "zip",
+                    "value": "10001",
+                    "type": "text"
+                  },
+                  {
+                    "key": "image",
+                    "type": "file",
+                    "src": []
+                  }
+                ]
+              },
+              "url": {
+                "raw": "{{baseUrl}}/user-data-submit",
+                "host": ["{{baseUrl}}"],
+                "path": ["user-data-submit"]
+              }
+            }
+          },
+          {
+            "name": "Update Profile",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"firstname\": \"John\",\n  \"lastname\": \"Doe\",\n  \"address\": \"456 New Address St\",\n  \"city\": \"Los Angeles\",\n  \"state\": \"CA\",\n  \"zip\": \"90210\"\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/profile-setting",
+                "host": ["{{baseUrl}}"],
+                "path": ["profile-setting"]
+              }
+            }
+          },
+          {
+            "name": "Change Password",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"current_password\": \"oldpassword123\",\n  \"password\": \"newpassword123\",\n  \"password_confirmation\": \"newpassword123\"\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/change-password",
+                "host": ["{{baseUrl}}"],
+                "path": ["change-password"]
+              }
+            }
+          },
+          {
+            "name": "Get KYC Form",
+            "request": {
+              "method": "GET",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                }
+              ],
+              "url": {
+                "raw": "{{baseUrl}}/kyc-form",
+                "host": ["{{baseUrl}}"],
+                "path": ["kyc-form"]
+              }
+            }
+          },
+          {
+            "name": "Submit KYC",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "multipart/form-data"
+                }
+              ],
+              "body": {
+                "mode": "formdata",
+                "formdata": [
+                  {
+                    "key": "document_type",
+                    "value": "passport",
+                    "type": "text"
+                  },
+                  {
+                    "key": "document_number",
+                    "value": "P123456789",
+                    "type": "text"
+                  },
+                  {
+                    "key": "front_image",
+                    "type": "file",
+                    "src": []
+                  },
+                  {
+                    "key": "back_image",
+                    "type": "file",
+                    "src": []
+                  }
+                ]
+              },
+              "url": {
+                "raw": "{{baseUrl}}/kyc-submit",
+                "host": ["{{baseUrl}}"],
+                "path": ["kyc-submit"]
+              }
+            }
+          },
+          {
+            "name": "Transactions",
+            "request": {
+              "method": "GET",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                }
+              ],
+              "url": {
+                "raw": "{{baseUrl}}/transactions",
+                "host": ["{{baseUrl}}"],
+                "path": ["transactions"]
+              }
+            }
+          },
+          {
+            "name": "Transfer History",
+            "request": {
+              "method": "GET",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                }
+              ],
+              "url": {
+                "raw": "{{baseUrl}}/transfer/history",
+                "host": ["{{baseUrl}}"],
+                "path": ["transfer", "history"]
+              }
+            }
+          },
+          {
+            "name": "Add Device Token",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"token\": \"device_fcm_token_here\",\n  \"is_app\": 1\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/add-device-token",
+                "host": ["{{baseUrl}}"],
+                "path": ["add-device-token"]
+              }
+            }
+          },
+          {
+            "name": "Delete Account",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"password\": \"currentpassword123\"\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/delete-account",
+                "host": ["{{baseUrl}}"],
+                "path": ["delete-account"]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "Two Factor Authentication",
+        "item": [
+          {
+            "name": "Get 2FA Form",
+            "request": {
+              "method": "GET",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                }
+              ],
+              "url": {
+                "raw": "{{baseUrl}}/twofactor",
+                "host": ["{{baseUrl}}"],
+                "path": ["twofactor"]
+              }
+            }
+          },
+          {
+            "name": "Enable 2FA",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"key\": \"google_authenticator_key\",\n  \"code\": \"123456\"\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/twofactor/enable",
+                "host": ["{{baseUrl}}"],
+                "path": ["twofactor", "enable"]
+              }
+            }
+          },
+          {
+            "name": "Disable 2FA",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"code\": \"123456\"\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/twofactor/disable",
+                "host": ["{{baseUrl}}"],
+                "path": ["twofactor", "disable"]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "Verification & Authorization",
+        "item": [
+          {
+            "name": "Authorization Status",
+            "request": {
+              "method": "GET",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                }
+              ],
+              "url": {
+                "raw": "{{baseUrl}}/authorization",
+                "host": ["{{baseUrl}}"],
+                "path": ["authorization"]
+              }
+            }
+          },
+          {
+            "name": "Resend Verify Code",
+            "request": {
+              "method": "GET",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                }
+              ],
+              "url": {
+                "raw": "{{baseUrl}}/resend-verify/email",
+                "host": ["{{baseUrl}}"],
+                "path": ["resend-verify", "email"]
+              }
+            }
+          },
+          {
+            "name": "Verify Email",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"email_verified_code\": \"123456\"\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/verify-email",
+                "host": ["{{baseUrl}}"],
+                "path": ["verify-email"]
+              }
+            }
+          },
+          {
+            "name": "Verify Mobile",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"sms_verified_code\": \"123456\"\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/verify-mobile",
+                "host": ["{{baseUrl}}"],
+                "path": ["verify-mobile"]
+              }
+            }
+          },
+          {
+            "name": "Verify G2FA",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"code\": \"123456\"\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/verify-g2fa",
+                "host": ["{{baseUrl}}"],
+                "path": ["verify-g2fa"]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "Payment & Deposits",
+        "item": [
+          {
+            "name": "Payment Methods",
+            "request": {
+              "method": "GET",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                }
+              ],
+              "url": {
+                "raw": "{{baseUrl}}/methods",
+                "host": ["{{baseUrl}}"],
+                "path": ["methods"]
+              }
+            }
+          },
+          {
+            "name": "Deposit Insert",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"amount\": 100.00,\n  \"method_code\": \"paypal\",\n  \"currency\": \"USD\"\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/deposit/insert",
+                "host": ["{{baseUrl}}"],
+                "path": ["deposit", "insert"]
+              }
+            }
+          },
+          {
+            "name": "Deposit History",
+            "request": {
+              "method": "GET",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                }
+              ],
+              "url": {
+                "raw": "{{baseUrl}}/deposit/history",
+                "host": ["{{baseUrl}}"],
+                "path": ["deposit", "history"]
+              }
+            }
+          },
+          {
+            "name": "Payment Confirm",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"track\": \"payment_track_id\",\n  \"status\": \"completed\"\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/app-payment-confirm",
+                "host": ["{{baseUrl}}"],
+                "path": ["app-payment-confirm"]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "Withdrawals",
+        "item": [
+          {
+            "name": "Withdraw Methods",
+            "request": {
+              "method": "GET",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                }
+              ],
+              "url": {
+                "raw": "{{baseUrl}}/withdraw-method",
+                "host": ["{{baseUrl}}"],
+                "path": ["withdraw-method"]
+              }
+            }
+          },
+          {
+            "name": "Apply Withdrawal",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"method_code\": 1,\n  \"amount\": 50.00,\n  \"auth_mode\": \"email\"\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/withdraw/apply",
+                "host": ["{{baseUrl}}"],
+                "path": ["withdraw", "apply"]
+              }
+            }
+          },
+          {
+            "name": "Withdraw Store",
+            "request": {
+              "method": "GET",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                }
+              ],
+              "url": {
+                "raw": "{{baseUrl}}/withdraw/store/1",
+                "host": ["{{baseUrl}}"],
+                "path": ["withdraw", "store", "1"]
+              }
+            }
+          },
+          {
+            "name": "Withdraw Preview",
+            "request": {
+              "method": "GET",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                }
+              ],
+              "url": {
+                "raw": "{{baseUrl}}/withdraw/preview/TRX123456",
+                "host": ["{{baseUrl}}"],
+                "path": ["withdraw", "preview", "TRX123456"]
+              }
+            }
+          },
+          {
+            "name": "Confirm Withdrawal",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"otp\": \"123456\"\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/withdraw-request/confirm/TRX123456",
+                "host": ["{{baseUrl}}"],
+                "path": ["withdraw-request", "confirm", "TRX123456"]
+              }
+            }
+          },
+          {
+            "name": "Withdraw History",
+            "request": {
+              "method": "GET",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                }
+              ],
+              "url": {
+                "raw": "{{baseUrl}}/withdraw/history",
+                "host": ["{{baseUrl}}"],
+                "path": ["withdraw", "history"]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "Beneficiary Management",
+        "item": [
+          {
+            "name": "Own Bank Beneficiaries",
+            "request": {
+              "method": "GET",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                }
+              ],
+              "url": {
+                "raw": "{{baseUrl}}/beneficiary/own",
+                "host": ["{{baseUrl}}"],
+                "path": ["beneficiary", "own"]
+              }
+            }
+          },
+          {
+            "name": "Add Own Bank Beneficiary",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"account_number\": \"1234567890\",\n  \"account_name\": \"jane_doe\",\n  \"short_name\": \"Jane\"\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/beneficiary/own",
+                "host": ["{{baseUrl}}"],
+                "path": ["beneficiary", "own"]
+              }
+            }
+          },
+          {
+            "name": "Other Bank Beneficiaries",
+            "request": {
+              "method": "GET",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                }
+              ],
+              "url": {
+                "raw": "{{baseUrl}}/beneficiary/other",
+                "host": ["{{baseUrl}}"],
+                "path": ["beneficiary", "other"]
+              }
+            }
+          },
+          {
+            "name": "Add Other Bank Beneficiary",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"bank_id\": 1,\n  \"account_number\": \"9876543210\",\n  \"account_holder_name\": \"John Smith\",\n  \"short_name\": \"John\",\n  \"email\": \"john.smith@example.com\",\n  \"mobile\": \"1234567890\"\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/beneficiary/other",
+                "host": ["{{baseUrl}}"],
+                "path": ["beneficiary", "other"]
+              }
+            }
+          },
+          {
+            "name": "Bank Form Data",
+            "request": {
+              "method": "GET",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                }
+              ],
+              "url": {
+                "raw": "{{baseUrl}}/beneficiary/bank-data?bank_id=1",
+                "host": ["{{baseUrl}}"],
+                "path": ["beneficiary", "bank-data"],
+                "query": [
+                  {
+                    "key": "bank_id",
+                    "value": "1"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "Beneficiary Details",
+            "request": {
+              "method": "GET",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                }
+              ],
+              "url": {
+                "raw": "{{baseUrl}}/beneficiary/details/1",
+                "host": ["{{baseUrl}}"],
+                "path": ["beneficiary", "details", "1"]
+              }
+            }
+          },
+          {
+            "name": "Check Account Number",
+            "request": {
+              "method": "GET",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                }
+              ],
+              "url": {
+                "raw": "{{baseUrl}}/beneficiary/account-number/check?account_number=1234567890&bank_id=1",
+                "host": ["{{baseUrl}}"],
+                "path": ["beneficiary", "account-number", "check"],
+                "query": [
+                  {
+                    "key": "account_number",
+                    "value": "1234567890"
+                  },
+                  {
+                    "key": "bank_id",
+                    "value": "1"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "Money Transfers",
+        "item": [
+          {
+            "name": "Own Bank Transfer Request",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"amount\": 100.00,\n  \"auth_mode\": \"email\"\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/own/transfer/request/1",
+                "host": ["{{baseUrl}}"],
+                "path": ["own", "transfer", "request", "1"]
+              }
+            }
+          },
+          {
+            "name": "Own Bank Transfer Confirm",
+            "request": {
+              "method": "GET",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                }
+              ],
+              "url": {
+                "raw": "{{baseUrl}}/own/transfer/confirm/1",
+                "host": ["{{baseUrl}}"],
+                "path": ["own", "transfer", "confirm", "1"]
+              }
+            }
+          },
+          {
+            "name": "Other Bank Transfer Request",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"amount\": 200.00,\n  \"auth_mode\": \"sms\"\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/other/transfer/request/1",
+                "host": ["{{baseUrl}}"],
+                "path": ["other", "transfer", "request", "1"]
+              }
+            }
+          },
+          {
+            "name": "Other Bank Transfer Confirm",
+            "request": {
+              "method": "GET",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                }
+              ],
+              "url": {
+                "raw": "{{baseUrl}}/other/transfer/confirm/1",
+                "host": ["{{baseUrl}}"],
+                "path": ["other", "transfer", "confirm", "1"]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "Wire Transfer",
+        "item": [
+          {
+            "name": "Wire Transfer Settings",
+            "request": {
+              "method": "GET",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                }
+              ],
+              "url": {
+                "raw": "{{baseUrl}}/wire-transfer",
+                "host": ["{{baseUrl}}"],
+                "path": ["wire-transfer"]
+              }
+            }
+          },
+          {
+            "name": "Wire Transfer Request",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"amount\": 500.00,\n  \"recipient_name\": \"John Smith\",\n  \"recipient_address\": \"123 Main St, City, Country\",\n  \"bank_name\": \"International Bank\",\n  \"bank_address\": \"456 Bank St, City, Country\",\n  \"account_number\": \"IBAN123456789\",\n  \"swift_code\": \"SWIFTXXX\",\n  \"purpose\": \"Personal transfer\"\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/wire-transfer/request",
+                "host": ["{{baseUrl}}"],
+                "path": ["wire-transfer", "request"]
+              }
+            }
+          },
+          {
+            "name": "Wire Transfer Confirm",
+            "request": {
+              "method": "GET",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                }
+              ],
+              "url": {
+                "raw": "{{baseUrl}}/wire-transfer/confirm/1",
+                "host": ["{{baseUrl}}"],
+                "path": ["wire-transfer", "confirm", "1"]
+              }
+            }
+          },
+          {
+            "name": "Wire Transfer Details",
+            "request": {
+              "method": "GET",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                }
+              ],
+              "url": {
+                "raw": "{{baseUrl}}/wire-transfer/details/1",
+                "host": ["{{baseUrl}}"],
+                "path": ["wire-transfer", "details", "1"]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "FDR (Fixed Deposit)",
+        "item": [
+          {
+            "name": "FDR List",
+            "request": {
+              "method": "GET",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                }
+              ],
+              "url": {
+                "raw": "{{baseUrl}}/fdr/list",
+                "host": ["{{baseUrl}}"],
+                "path": ["fdr", "list"]
+              }
+            }
+          },
+          {
+            "name": "FDR Plans",
+            "request": {
+              "method": "GET",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                }
+              ],
+              "url": {
+                "raw": "{{baseUrl}}/fdr/plans",
+                "host": ["{{baseUrl}}"],
+                "path": ["fdr", "plans"]
+              }
+            }
+          },
+          {
+            "name": "Apply FDR",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"amount\": 1000.00,\n  \"auth_mode\": \"email\"\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/fdr/apply/1",
+                "host": ["{{baseUrl}}"],
+                "path": ["fdr", "apply", "1"]
+              }
+            }
+          },
+          {
+            "name": "FDR Preview",
+            "request": {
+              "method": "GET",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                }
+              ],
+              "url": {
+                "raw": "{{baseUrl}}/fdr/preview/1",
+                "host": ["{{baseUrl}}"],
+                "path": ["fdr", "preview", "1"]
+              }
+            }
+          },
+          {
+            "name": "Confirm FDR",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"otp\": \"123456\"\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/fdr/confirm/1",
+                "host": ["{{baseUrl}}"],
+                "path": ["fdr", "confirm", "1"]
+              }
+            }
+          },
+          {
+            "name": "Close FDR",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"otp\": \"123456\"\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/fdr/close/1",
+                "host": ["{{baseUrl}}"],
+                "path": ["fdr", "close", "1"]
+              }
+            }
+          },
+          {
+            "name": "FDR Installments",
+            "request": {
+              "method": "GET",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                }
+              ],
+              "url": {
+                "raw": "{{baseUrl}}/fdr/instalment/logs/FDR123456",
+                "host": ["{{baseUrl}}"],
+                "path": ["fdr", "instalment", "logs", "FDR123456"]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "DPS (Deposit Pension Scheme)",
+        "item": [
+          {
+            "name": "DPS Plans",
+            "request": {
+              "method": "GET",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                }
+              ],
+              "url": {
+                "raw": "{{baseUrl}}/dps/plans",
+                "host": ["{{baseUrl}}"],
+                "path": ["dps", "plans"]
+              }
+            }
+          },
+          {
+            "name": "Apply DPS",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"auth_mode\": \"email\"\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/dps/apply/1",
+                "host": ["{{baseUrl}}"],
+                "path": ["dps", "apply", "1"]
+              }
+            }
+          },
+          {
+            "name": "DPS Preview",
+            "request": {
+              "method": "GET",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                }
+              ],
+              "url": {
+                "raw": "{{baseUrl}}/dps/preview/1",
+                "host": ["{{baseUrl}}"],
+                "path": ["dps", "preview", "1"]
+              }
+            }
+          },
+          {
+            "name": "Confirm DPS",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"otp\": \"123456\"\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/dps/confirm/1",
+                "host": ["{{baseUrl}}"],
+                "path": ["dps", "confirm", "1"]
+              }
+            }
+          },
+          {
+            "name": "DPS List",
+            "request": {
+              "method": "GET",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                }
+              ],
+              "url": {
+                "raw": "{{baseUrl}}/dps/list",
+                "host": ["{{baseUrl}}"],
+                "path": ["dps", "list"]
+              }
+            }
+          },
+          {
+            "name": "DPS Withdraw",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"auth_mode\": \"email\"\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/dps/withdraw/1",
+                "host": ["{{baseUrl}}"],
+                "path": ["dps", "withdraw", "1"]
+              }
+            }
+          },
+          {
+            "name": "DPS Installments",
+            "request": {
+              "method": "GET",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                }
+              ],
+              "url": {
+                "raw": "{{baseUrl}}/dps/instalment/logs/DPS123456",
+                "host": ["{{baseUrl}}"],
+                "path": ["dps", "instalment", "logs", "DPS123456"]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "Loans",
+        "item": [
+          {
+            "name": "Loan Plans",
+            "request": {
+              "method": "GET",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                }
+              ],
+              "url": {
+                "raw": "{{baseUrl}}/loan/plans",
+                "host": ["{{baseUrl}}"],
+                "path": ["loan", "plans"]
+              }
+            }
+          },
+          {
+            "name": "Loan List",
+            "request": {
+              "method": "GET",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                }
+              ],
+              "url": {
+                "raw": "{{baseUrl}}/loan/list",
+                "host": ["{{baseUrl}}"],
+                "path": ["loan", "list"]
+              }
+            }
+          },
+          {
+            "name": "Apply Loan",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"amount\": 5000.00\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/loan/apply/1",
+                "host": ["{{baseUrl}}"],
+                "path": ["loan", "apply", "1"]
+              }
+            }
+          },
+          {
+            "name": "Confirm Loan",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"amount\": 5000.00,\n  \"loan_form_data\": {\n    \"purpose\": \"Business expansion\",\n    \"employment_status\": \"Self-employed\",\n    \"monthly_income\": 3000.00\n  }\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/loan/confirm/1",
+                "host": ["{{baseUrl}}"],
+                "path": ["loan", "confirm", "1"]
+              }
+            }
+          },
+          {
+            "name": "Loan Installments",
+            "request": {
+              "method": "GET",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                }
+              ],
+              "url": {
+                "raw": "{{baseUrl}}/loan/instalment/logs/LOAN123456",
+                "host": ["{{baseUrl}}"],
+                "path": ["loan", "instalment", "logs", "LOAN123456"]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "Airtime & Mobile Services",
+        "item": [
+          {
+            "name": "Airtime Countries",
+            "request": {
+              "method": "GET",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                }
+              ],
+              "url": {
+                "raw": "{{baseUrl}}/airtime/countries",
+                "host": ["{{baseUrl}}"],
+                "path": ["airtime", "countries"]
+              }
+            }
+          },
+          {
+            "name": "Mobile Operators",
+            "request": {
+              "method": "GET",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                }
+              ],
+              "url": {
+                "raw": "{{baseUrl}}/airtime/operators/1",
+                "host": ["{{baseUrl}}"],
+                "path": ["airtime", "operators", "1"]
+              }
+            }
+          },
+          {
+            "name": "Apply Airtime",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"operator_id\": 1,\n  \"recipient_phone\": \"+1234567890\",\n  \"amount\": 10.00,\n  \"auth_mode\": \"email\"\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/airtime/apply",
+                "host": ["{{baseUrl}}"],
+                "path": ["airtime", "apply"]
+              }
+            }
+          },
+          {
+            "name": "Airtime Top Up",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"otp\": \"123456\"\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/airtime/top-up/1",
+                "host": ["{{baseUrl}}"],
+                "path": ["airtime", "top-up", "1"]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "OTP Management",
+        "item": [
+          {
+            "name": "Submit OTP",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"otp\": \"123456\"\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/check/otp/1",
+                "host": ["{{baseUrl}}"],
+                "path": ["check", "otp", "1"]
+              }
+            }
+          },
+          {
+            "name": "Resend OTP",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                }
+              ],
+              "url": {
+                "raw": "{{baseUrl}}/resend/otp/1",
+                "host": ["{{baseUrl}}"],
+                "path": ["resend", "otp", "1"]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "Referral System",
+        "item": [
+          {
+            "name": "Get Referees",
+            "request": {
+              "method": "GET",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                }
+              ],
+              "url": {
+                "raw": "{{baseUrl}}/referees",
+                "host": ["{{baseUrl}}"],
+                "path": ["referees"]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "Push Notifications",
+        "item": [
+          {
+            "name": "Get Push Notifications",
+            "request": {
+              "method": "GET",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                }
+              ],
+              "url": {
+                "raw": "{{baseUrl}}/push-notifications",
+                "host": ["{{baseUrl}}"],
+                "path": ["push-notifications"]
+              }
+            }
+          },
+          {
+            "name": "Mark Notification as Read",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{token}}"
+                }
+              ],
+              "url": {
+                "raw": "{{baseUrl}}/push-notifications/read/1",
+                "host": ["{{baseUrl}}"],
+                "path": ["push-notifications", "read", "1"]
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }

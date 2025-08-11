@@ -1,0 +1,204 @@
+GIO MONEY - WORK ARRANGEMENT PLAN
+==================================
+
+📅 PROJECT TIMELINE: 3-5 Weeks
+💰 ESTIMATED BUDGET: 93-176 Development Hours
+🚨 CRITICAL SECURITY ISSUE: Must fix immediately
+
+==============================================
+👥 RECOMMENDED TEAM STRUCTURE
+==============================================
+
+OPTION A - FULL STACK DEVELOPER (Single Person):
+Estimated Time: 4-5 weeks
+- Week 1: Security fixes + API development  
+- Week 2: API development continued
+- Week 3: Frontend integration
+- Week 4: Testing and polish
+- Week 5: Bug fixes and deployment
+
+OPTION B - SPLIT TEAM (Faster Delivery):
+Estimated Time: 3-4 weeks
+- Backend Developer: Focus on API development (2-3 weeks)
+- Frontend Developer: Security fixes + UI integration (2-3 weeks)  
+- Work in parallel for faster completion
+
+==============================================
+🔥 IMMEDIATE ACTIONS (Week 1)
+==============================================
+
+DAY 1 - SECURITY FIXES (2-4 hours):
+□ Remove hardcoded user data from profile_settings_screen.dart
+□ Fix user data mixing between accounts
+□ Test profile screen with real user data
+
+DAY 2-3 - BASIC FUNCTIONALITY (8-12 hours):
+□ Fix app icon and logo display
+□ Connect registration API properly
+□ Fix balance API 404 issue
+□ Add loading states to existing screens
+
+DAY 4-7 - CORE APIs (20-30 hours):
+□ Build deposit API endpoint
+□ Build withdrawal API endpoint  
+□ Build withdrawal details API
+□ Connect deposit/withdraw buttons to APIs
+
+==============================================
+📋 SPRINT BREAKDOWN BY FEATURES
+==============================================
+
+SPRINT 1 - Account Management (Week 1):
+Backend Tasks:
+- Fix GET /api/balance endpoint (currently returns 404)
+- Build GET /api/user/profile endpoint
+- Build PUT /api/user/profile endpoint  
+- Build POST /api/auth/logout endpoint
+
+Frontend Tasks:
+- Remove hardcoded profile data (CRITICAL)
+- Connect profile form to profile API
+- Add logout functionality
+- Fix app branding/logo issues
+
+SPRINT 2 - Deposits & Withdrawals (Week 2):
+Backend Tasks:
+- Build POST /api/deposit endpoint
+- Build GET /api/deposit/history endpoint
+- Build POST /api/withdraw endpoint
+- Build GET /api/withdraw/history endpoint
+- Build GET /api/withdraw/details/{id} endpoint
+
+Frontend Tasks:
+- Connect "Deposit Now" buttons to deposit API
+- Connect "Withdraw Money" buttons to withdraw API
+- Connect "Details" buttons to withdrawal details API
+- Replace sample withdrawal data with API data
+- Add proper loading states and error handling
+
+SPRINT 3 - Investment Products (Week 3):
+Backend Tasks:
+- Build GET /api/fdr/plans endpoint
+- Build POST /api/fdr/apply endpoint
+- Build GET /api/fdr/user-investments endpoint
+- Build GET /api/dps/plans endpoint
+- Build POST /api/dps/apply endpoint 
+- Build GET /api/dps/user-investments endpoint
+
+Frontend Tasks:
+- Connect FDR "Apply Now" buttons to API
+- Connect DPS "Apply Now" buttons to API
+- Replace static FDR/DPS data with API data
+- Add investment application forms
+- Show user's current investments
+
+SPRINT 4 - Loans & Transfers (Week 4): 
+Backend Tasks:
+- Build GET /api/loan/plans endpoint
+- Build POST /api/loan/apply endpoint
+- Build GET /api/loan/user-loans endpoint
+- Build POST /api/transfer/internal endpoint
+- Build POST /api/transfer/external endpoint
+- Build GET /api/transfer/history endpoint
+
+Frontend Tasks:
+- Build loan application screens
+- Connect loan "Apply" buttons to API
+- Build transfer functionality 
+- Add beneficiary management
+- Show transfer history
+
+SPRINT 5 - Settings & Support (Week 5):
+Backend Tasks:
+- Build GET /api/user/settings endpoint
+- Build PUT /api/user/settings endpoint
+- Build POST /api/support/contact endpoint
+
+Frontend Tasks:
+- Implement settings screen functionality
+- Replace support system with email form
+- Add final polish and testing
+- Fix any remaining UI issues
+
+==============================================
+🧪 TESTING CHECKLIST
+==============================================
+
+FUNCTIONALITY TESTING:
+□ Account creation works end-to-end
+□ Login/logout works properly
+□ Balance displays correctly (no more 404 fallback)
+□ Profile data shows user's actual data (not hardcoded)
+□ Deposit functionality works with real payment methods
+□ Withdrawal functionality works with proper verification
+□ FDR application process works end-to-end
+□ DPS application process works end-to-end
+□ Loan application process works end-to-end
+□ Internal transfers work (within Gio Money)
+□ External transfers work (to other banks)
+□ Settings can be changed and saved
+□ Support contact form sends emails successfully
+
+SECURITY TESTING:
+□ Users only see their own data (no data mixing)
+□ Authentication required for all protected endpoints
+□ OTP verification works for transactions
+□ Token management works properly
+□ Sensitive data is properly encrypted
+
+UI/UX TESTING:
+□ App icon displays correctly
+□ Logo shows on app entry
+□ All buttons have proper functionality
+□ Loading states show during API calls
+□ Error messages are user-friendly
+□ Success confirmations are clear
+
+==============================================
+📋 DEVELOPMENT RESOURCES NEEDED
+==============================================
+
+BACKEND REQUIREMENTS:
+- Access to server/hosting environment
+- Database access and migration tools
+- API development framework (Laravel/Node.js/etc)
+- Payment gateway integration credentials
+- Email service for notifications
+
+FRONTEND REQUIREMENTS:
+- Flutter development environment
+- Icon generation tools for app branding
+- Design assets for logo/branding
+- Testing devices (iOS/Android)
+
+THIRD-PARTY INTEGRATIONS:
+- Payment Gateways: PayPal, Stripe, Paystack, etc.
+- Email Service: For support contact form
+- SMS Service: For OTP verification
+- Push Notifications: For transaction alerts
+
+==============================================
+💡 RECOMMENDATIONS
+==============================================
+
+1. START WITH SECURITY: Fix the data mixing issue immediately
+2. USE PARALLEL DEVELOPMENT: Backend and frontend teams work simultaneously  
+3. IMPLEMENT IN PHASES: Don't try to build everything at once
+4. ADD PROPER TESTING: Each feature should be tested before moving to next
+5. FOCUS ON CORE BANKING FIRST: Deposit/withdraw/transfer before investment products
+6. USE MOCK APIS: Frontend can use mock APIs while backend is being built
+7. DAILY STANDUPS: Track progress and blockers daily
+8. STAGING ENVIRONMENT: Test everything before production deployment
+
+==============================================
+📞 NEXT STEPS
+==============================================
+
+1. Client approval on prioritization and timeline
+2. Resource allocation (developers assigned)
+3. Environment setup (development/staging/production)
+4. API documentation creation
+5. Begin Phase 1 development immediately
+
+IMMEDIATE ACTION REQUIRED:
+Fix the security vulnerability in profile_settings_screen.dart TODAY!

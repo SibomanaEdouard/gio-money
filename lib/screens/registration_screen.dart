@@ -3,6 +3,7 @@ import 'dart:math';
 import '../services/api_service.dart';
 import '../services/auth_service.dart';
 import '../services/captcha_service.dart';
+import '../widgets/logo_widget.dart';
 
 class RegistrationScreen extends StatefulWidget {
   const RegistrationScreen({super.key});
@@ -104,6 +105,13 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
+                    // Gio Money Logo
+                    const LogoWidget(
+                      width: 120,
+                      height: 120,
+                      showText: false,
+                    ),
+                    const SizedBox(height: 16),
                     const Text(
                       'Welcome!',
                       style: TextStyle(
@@ -397,11 +405,17 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
           
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('Registration successful! Welcome to Gio Money.'),
+              content: Text('Registration successful! Please complete your profile.'),
               backgroundColor: Colors.green,
             ),
           );
-          Navigator.pushReplacementNamed(context, '/dashboard');
+          
+          // Navigate to profile completion first
+          Navigator.pushReplacementNamed(
+            context, 
+            '/profile-completion',
+            arguments: _emailController.text,
+          );
         }
       } else {
         // Show error messages
