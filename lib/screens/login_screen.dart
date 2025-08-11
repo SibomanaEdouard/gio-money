@@ -3,6 +3,7 @@ import 'dart:math';
 import '../services/auth_service.dart';
 import '../services/api_service.dart';
 import '../services/captcha_service.dart';
+import '../widgets/logo_widget.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -113,6 +114,13 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
+                    // Gio Money Logo
+                    const LogoWidget(
+                      width: 120,
+                      height: 120,
+                      showText: false,
+                    ),
+                    const SizedBox(height: 16),
                     const Text(
                       'Welcome Back!',
                       style: TextStyle(
@@ -379,8 +387,8 @@ class _LoginScreenState extends State<LoginScreen> {
 
       if (result['success']) {
         // Store the access token for future API calls
-        final token = result['data']['token'];
-        final user = result['data']['user'];
+        final token = result['token']; // API service already extracts 'access_token' as 'token'
+        final user = result['user']; // API service already extracts 'user'
         
         // Save authentication data
         await AuthService.saveAuthData(token: token, user: user);

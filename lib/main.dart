@@ -1,4 +1,9 @@
 import 'package:flutter/material.dart';
+import 'screens/fdr_preview_screen.dart';
+import 'screens/support_email_screen.dart';
+import 'screens/transfer_history_screen.dart';
+import 'screens/beneficiaries_screen.dart';
+import 'screens/wire_transfer_screen.dart';
 import 'package:gio_money_app/screens/loan_list_screen.dart';
 import 'screens/registration_screen.dart'; // Import the RegistrationScreen
 import 'screens/login_screen.dart'; // Import the LoginScreen
@@ -20,6 +25,22 @@ import 'screens/withdraw_screen.dart'; // Import the WithdrawScreen
 import 'screens/deposit.dart'; // Import the Deposit screen
 import 'screens/faq_screen.dart'; // Import the FaqScreen
 import 'screens/profile_settings_screen.dart';
+import 'screens/services_screen.dart';
+import 'screens/crypto_trading_screen.dart';
+import 'screens/transfer_internal_screen.dart';
+import 'screens/transfer_external_screen.dart';
+import 'screens/global_stats_screen.dart';
+import 'screens/payment_methods_screen.dart';
+import 'screens/how_it_works_screen.dart';
+import 'screens/account_settings_screen.dart';
+import 'screens/card_management_screen.dart';
+import 'screens/notifications_screen.dart';
+import 'screens/kyc_screen.dart';
+
+import 'screens/email_verification_screen.dart';
+import 'screens/mobile_verification_screen.dart';
+import 'screens/verification_status_screen.dart';
+import 'screens/profile_completion_screen.dart';
 import 'widgets/auth_wrapper.dart';
 
 
@@ -72,10 +93,52 @@ class MyApp extends StatelessWidget {
         '/loan_list': (context) => LoanListScreen(),
         '/fdr_plan': (context) => FdrPlanScreen(),
         '/fdr_list': (context) => FdrListScreen(),
+        '/fdr_preview': (context) {
+          final verificationId = (ModalRoute.of(context)?.settings.arguments ?? '').toString();
+          return FdrPreviewScreen(verificationId: verificationId);
+        },
         '/withdraw': (context) => WithdrawScreen(), // Define Withdraw route
         '/deposit': (context) => DepositScreen(), // Define Deposit route
         '/faq': (context) => const FaqScreen(), // Define FAQ route
+        '/support-email': (context) {
+          final args = ModalRoute.of(context)?.settings.arguments;
+          String? subject;
+          String? body;
+          if (args is Map) {
+            subject = args['subject']?.toString();
+            body = args['body']?.toString();
+          }
+          return SupportEmailScreen(prefillSubject: subject, prefillBody: body);
+        },
+        '/transfer-history': (context) => const TransferHistoryScreen(),
+        '/beneficiaries': (context) => const BeneficiariesScreen(),
+        '/wire_transfer': (context) => const WireTransferScreen(),
         '/profile-settings': (context) => const ProfileSettingsScreen(),
+        '/services': (context) => ServicesScreen(),
+        '/crypto': (context) => CryptoTradingScreen(),
+        '/transfer_internal': (context) => const TransferInternalScreen(),
+        '/transfer_external': (context) => const TransferExternalScreen(),
+        '/global_stats': (context) => GlobalStatsScreen(),
+        '/payment_methods': (context) => PaymentMethodsScreen(),
+        '/how_it_works': (context) => HowItWorksScreen(),
+        '/account_settings': (context) => const AccountSettingsScreen(),
+        '/card_management': (context) => const CardManagementScreen(),
+        '/notifications': (context) => NotificationsScreen(),
+        '/kyc': (context) => const KYCScreen(),
+
+        '/email-verification': (context) {
+          final email = ModalRoute.of(context)?.settings.arguments as String? ?? '';
+          return EmailVerificationScreen(email: email);
+        },
+        '/mobile-verification': (context) {
+          final email = ModalRoute.of(context)?.settings.arguments as String? ?? '';
+          return MobileVerificationScreen(email: email);
+        },
+        '/verification-status': (context) => const VerificationStatusScreen(),
+        '/profile-completion': (context) {
+          final email = ModalRoute.of(context)?.settings.arguments as String? ?? '';
+          return ProfileCompletionScreen(email: email);
+        },
 
       },
     );

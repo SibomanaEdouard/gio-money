@@ -1,0 +1,362 @@
+GIO MONEY API SPECIFICATIONS
+============================
+
+BASE URL: https://gio.money/api
+
+==============================================
+📋 API ENDPOINTS NEEDED (Based on Client Issues)
+==============================================
+
+✅ CURRENTLY IMPLEMENTED:
+- POST /api/register
+- POST /api/login  
+- GET /api/balance (has 404 fallback issue)
+- GET /api/transactions (has verification issues)
+
+❌ MISSING APIS TO BUILD:
+
+==============================================
+🔐 AUTHENTICATION & USER MANAGEMENT
+==============================================
+
+POST /api/auth/logout
+- Body: { }
+- Headers: Authorization: Bearer {token}
+- Response: { "status": "success", "message": "Logged out successfully" }
+
+GET /api/user/profile  
+- Headers: Authorization: Bearer {token}
+- Response: {
+    "status": "success", 
+    "data": {
+      "id": 123,
+      "username": "john_doe",
+      "email": "john@example.com", 
+      "first_name": "John",
+      "last_name": "Doe",
+      "mobile": "+1234567890",
+      "country": "Spain",
+      "state": "Madrid", 
+      "city": "Madrid",
+      "zip_code": "28001",
+      "address": "Calle Mayor 1",
+      "avatar": "url_to_image"
+    }
+  }
+
+PUT /api/user/profile
+- Headers: Authorization: Bearer {token}
+- Body: { "first_name": "John", "last_name": "Doe", ... }
+- Response: { "status": "success", "message": "Profile updated successfully" }
+
+==============================================
+💰 FINANCIAL TRANSACTIONS  
+==============================================
+
+POST /api/deposit
+- Headers: Authorization: Bearer {token}
+- Body: { 
+    "amount": 1000.00,
+    "method": "paypal|stripe|bank_transfer",
+    "currency": "EUR"
+  }
+- Response: {
+    "status": "success",
+    "data": {
+      "transaction_id": "TXN123456",
+      "amount": 1000.00,
+      "status": "pending|completed",
+      "method": "paypal"
+    }
+  }
+
+GET /api/deposit/history
+- Headers: Authorization: Bearer {token}
+- Query: ?page=1&limit=10&date_from=2025-01-01&date_to=2025-01-31
+- Response: {
+    "status": "success",
+    "data": {
+      "deposits": [...],
+      "pagination": { "current_page": 1, "total": 50 }
+    }
+  }
+
+POST /api/withdraw  
+- Headers: Authorization: Bearer {token}
+- Body: {
+    "amount": 500.00,
+    "method": "bank_transfer|crypto",
+    "bank_account": "ES1234567890",
+    "currency": "EUR"
+  }
+- Response: {
+    "status": "success", 
+    "data": {
+      "transaction_id": "WTH123456",
+      "amount": 500.00,
+      "charge": 5.00,
+      "net_amount": 495.00,
+      "status": "pending"
+    }
+  }
+
+GET /api/withdraw/history
+- Headers: Authorization: Bearer {token}
+- Response: { "status": "success", "data": { "withdrawals": [...] } }
+
+GET /api/withdraw/details/{transaction_id}
+- Headers: Authorization: Bearer {token}
+- Response: {
+    "status": "success",
+    "data": {
+      "transaction_id": "WTH123456",
+      "amount": 500.00,
+      "charge": 5.00, 
+      "status": "approved|pending|rejected",
+      "method": "bank_transfer",
+      "created_at": "2025-01-15T10:30:00Z",
+      "processed_at": "2025-01-15T10:35:00Z",
+      "admin_note": "Verified and approved"
+    }
+  }
+
+==============================================
+💸 TRANSFER OPERATIONS
+==============================================
+
+POST /api/transfer/internal (Within Gio Money)
+- Headers: Authorization: Bearer {token}
+- Body: {
+    "recipient_account": "GIO123456789",
+    "amount": 200.00,
+    "note": "Payment for services"
+  }
+- Response: { "status": "success", "data": { "transaction_id": "TRF123456" } }
+
+POST /api/transfer/external (Other Banks)  
+- Headers: Authorization: Bearer {token}
+- Body: {
+    "recipient_bank": "BBVA",
+    "recipient_account": "ES1234567890", 
+    "amount": 300.00,
+    "note": "External transfer"
+  }
+- Response: { "status": "success", "data": { "transaction_id": "EXT123456" } }
+
+GET /api/transfer/history
+- Headers: Authorization: Bearer {token}
+- Response: { "status": "success", "data": { "transfers": [...] } }
+
+==============================================
+🏦 INVESTMENT PRODUCTS
+==============================================
+
+GET /api/fdr/plans
+- Response: {
+    "status": "success",
+    "data": [
+      {
+        "id": 1,
+        "name": "Winner Deposit", 
+        "rate": 6.0,
+        "period_days": 180,
+        "lock_period_days": 90,
+        "min_amount": 1000000.00,
+        "max_amount": 100000000.00,
+        "currency": "EUR"
+      },
+      {
+        "id": 2,
+        "name": "God Plan",
+        "rate": 8.0,
+        "period_days": 365,
+        "lock_period_days": 180,
+        "min_amount": 250000.00,
+        "max_amount": 5000000.00,
+        "currency": "EUR"
+      },
+      {
+        "id": 3,
+        "name": "Brutal Plan",
+        "rate": 10.0,
+        "period_days": 365,
+        "lock_period_days": 365,
+        "min_amount": 1000000.00,
+        "max_amount": 100000000.00,
+        "currency": "EUR"
+      }
+    ]
+  }
+
+POST /api/fdr/apply
+- Headers: Authorization: Bearer {token}
+- Body: { "plan_id": 1, "amount": 1500000.00 }
+- Response: { "status": "success", "data": { "fdr_id": "FDR123456" } }
+
+GET /api/fdr/user-investments
+- Headers: Authorization: Bearer {token}
+- Response: { "status": "success", "data": { "investments": [...] } }
+
+GET /api/dps/plans  
+- Response: {
+    "status": "success", 
+    "data": [
+      {
+        "id": 1,
+        "name": "StartPlan 25K",
+        "installment_amount": 2500.00,
+        "installment_interval_days": 180, 
+        "total_installments": 10,
+        "interest_rate": 6.0,
+        "total_deposit": 25000.00,
+        "total_return": 26500.00
+      }
+    ]
+  }
+
+POST /api/dps/apply
+- Headers: Authorization: Bearer {token}  
+- Body: { "plan_id": 1 }
+- Response: { "status": "success", "data": { "dps_id": "DPS123456" } }
+
+GET /api/loan/plans
+- Response: {
+    "status": "success",
+    "data": [
+      {
+        "id": 1,
+        "name": "Personal Loan",
+        "interest_rate": 12.5,
+        "min_amount": 1000.00,
+        "max_amount": 50000.00,
+        "term_months": 24,
+        "processing_fee": 2.0
+      }
+    ]
+  }
+
+POST /api/loan/apply
+- Headers: Authorization: Bearer {token}
+- Body: { 
+    "plan_id": 1, 
+    "amount": 15000.00,
+    "purpose": "Business expansion",
+    "employment_details": {...}
+  }
+- Response: { "status": "success", "data": { "loan_id": "LOAN123456" } }
+
+==============================================
+🛠️ SUPPORT & UTILITIES
+==============================================
+
+POST /api/support/contact
+- Body: {
+    "name": "John Doe",
+    "email": "john@example.com", 
+    "subject": "App Issue",
+    "message": "Detailed description of the issue"
+  }
+- Response: { "status": "success", "message": "Support ticket created", "ticket_id": "SUP123456" }
+
+GET /api/user/settings
+- Headers: Authorization: Bearer {token}
+- Response: {
+    "status": "success",
+    "data": {
+      "notifications": true,
+      "two_factor_enabled": false,
+      "language": "en", 
+      "currency": "EUR"
+    }
+  }
+
+PUT /api/user/settings
+- Headers: Authorization: Bearer {token}
+- Body: { "notifications": false, "language": "es" }
+- Response: { "status": "success", "message": "Settings updated" }
+
+==============================================
+🔧 STANDARD RESPONSE FORMATS
+==============================================
+
+SUCCESS Response:
+{
+  "status": "success",
+  "data": { ... },
+  "message": "Operation completed successfully"
+}
+
+ERROR Response:
+{
+  "status": "error", 
+  "message": {
+    "error": ["Error message 1", "Error message 2"]
+  },
+  "remark": "validation_error|auth_error|server_error"
+}
+
+AUTHENTICATION ERROR:
+{
+  "status": "error",
+  "message": "Unauthenticated",
+  "remark": "unauthenticated"
+}
+
+VERIFICATION REQUIRED:
+{
+  "status": "error", 
+  "message": {
+    "error": ["You need to verify your account first"]
+  },
+  "remark": "unverified"
+}
+
+==============================================
+📡 INTEGRATION PRIORITIES
+==============================================
+
+PHASE 1 (Critical - Week 1):
+1. Fix user profile API integration
+2. Build deposit APIs
+3. Build withdrawal APIs  
+4. Fix balance API 404 issue
+
+PHASE 2 (High Priority - Week 2):
+5. Build transfer APIs
+6. Build FDR application APIs
+7. Build DPS application APIs
+8. Build loan APIs
+
+PHASE 3 (Medium Priority - Week 3):  
+9. Build settings APIs
+10. Build support contact API
+11. Add proper error handling
+12. Add API documentation
+
+==============================================
+⚙️ TECHNICAL REQUIREMENTS
+==============================================
+
+AUTHENTICATION:
+- Bearer token authentication
+- Token refresh mechanism
+- Role-based access control
+
+VALIDATION:
+- Input validation on all endpoints
+- Rate limiting for sensitive operations
+- OTP verification for transactions
+
+SECURITY:
+- HTTPS only
+- Data encryption
+- Audit logging for all transactions
+- User session management
+
+DATABASE:
+- User profiles table
+- Transactions table  
+- FDR investments table
+- DPS investments table
+- Loan applications table
+- Support tickets table

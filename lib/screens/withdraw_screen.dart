@@ -1,12 +1,98 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../widgets/logo_widget.dart';
 import '../widgets/header_image_title.dart';
 import '../widgets/main_drawer.dart';
+import '../services/api_service.dart';
+import '../models/withdraw_models.dart';
+import 'withdraw_new_screen.dart';
+import 'withdraw_details_screen.dart';
+import 'dart:async';
 
-class WithdrawScreen extends StatelessWidget {
-  WithdrawScreen({super.key});
+class WithdrawScreen extends StatefulWidget {
+  const WithdrawScreen({super.key});
 
+  @override
+  State<WithdrawScreen> createState() => _WithdrawScreenState();
+}
+
+class _WithdrawScreenState extends State<WithdrawScreen> with TickerProviderStateMixin {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+  late TabController _tabController;
+  
+  // State variables
+  bool _isLoading = false;
+  List<WithdrawHistory> _withdrawHistory = [];
+  final TextEditingController _searchController = TextEditingController();
+  
+  @override
+  void initState() {
+    super.initState();
+    _tabController = TabController(length: 2, vsync: this);
+    _loadWithdrawHistory();
+  }
+
+  @override
+  void dispose() {
+    _tabController.dispose();
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadWithdrawHistory() async {
+    setState(() => _isLoading = true);
+    
+    try {
+      final result = await ApiService.getWithdrawHistory();
+      if (result['success'] && result['withdraws'] != null) {
+        setState(() {
+          _withdrawHistory = (result['withdraws'] as List)
+              .map((json) => WithdrawHistory.fromJson(json))
+              .toList();
+        });
+      } else {
+        // Don't show error for empty history, just keep empty list
+        if (result['message']?.toLowerCase().contains('not found') != true) {
+          _showErrorSnackBar(result['message'] ?? 'Failed to load withdraw history');
+        }
+      }
+    } catch (e) {
+      _showErrorSnackBar('Error loading withdraw history: $e');
+    } finally {
+      setState(() => _isLoading = false);
+    }
+  }
+
+  void _navigateToNewWithdraw() async {
+    final result = await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => const WithdrawNewScreen(),
+      ),
+    );
+    
+    // Refresh history if withdrawal was successful
+    if (result == true) {
+      _loadWithdrawHistory();
+    }
+  }
+
+  void _showErrorSnackBar(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: Colors.red,
+        duration: const Duration(seconds: 4),
+      ),
+    );
+  }
+
+  void _showWithdrawDetails(WithdrawHistory withdraw) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => WithdrawDetailsScreen(withdraw: withdraw),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -30,12 +116,42 @@ class WithdrawScreen extends StatelessWidget {
         ],
       ),
       endDrawer: const MainDrawer(),
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+      body: Column(
           children: [
             const HeaderImageTitle(title: 'Withdrawal History'),
-            // Filter/search bar and Withdraw Money button
+          // Tab Bar
+          Container(
+            color: Colors.white,
+            child: TabBar(
+              controller: _tabController,
+              labelColor: const Color(0xFF14233D),
+              unselectedLabelColor: Colors.grey,
+              indicatorColor: Colors.lightBlue,
+              tabs: const [
+                Tab(text: 'Withdraw History'),
+                Tab(text: 'New Withdrawal'),
+              ],
+            ),
+          ),
+          // Tab Content
+          Expanded(
+            child: TabBarView(
+              controller: _tabController,
+              children: [
+                _buildWithdrawHistory(isMobile),
+                _buildNewWithdrawTab(),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildWithdrawHistory(bool isMobile) {
+    return Column(
+      children: [
+        // Search and Withdraw Button
             Padding(
               padding: const EdgeInsets.all(16.0),
               child: isMobile
@@ -43,7 +159,7 @@ class WithdrawScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         ElevatedButton.icon(
-                          onPressed: () {},
+                      onPressed: _navigateToNewWithdraw,
                           icon: const Icon(Icons.add),
                           label: const Text('Withdraw Money'),
                           style: ElevatedButton.styleFrom(
@@ -57,13 +173,14 @@ class WithdrawScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 12),
                         TextField(
+                      controller: _searchController,
                           decoration: InputDecoration(
                             hintText: 'TRX No./Account No.',
                             border: OutlineInputBorder(borderRadius: BorderRadius.circular(6)),
                             contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
                             suffixIcon: IconButton(
                               icon: const Icon(Icons.search, color: Colors.lightBlue),
-                              onPressed: () {},
+                          onPressed: () => _loadWithdrawHistory(),
                             ),
                           ),
                         ),
@@ -72,7 +189,7 @@ class WithdrawScreen extends StatelessWidget {
                   : Row(
                       children: [
                         ElevatedButton.icon(
-                          onPressed: () {},
+                      onPressed: _navigateToNewWithdraw,
                           icon: const Icon(Icons.add),
                           label: const Text('Withdraw Money'),
                           style: ElevatedButton.styleFrom(
@@ -88,13 +205,14 @@ class WithdrawScreen extends StatelessWidget {
                         SizedBox(
                           width: 250,
                           child: TextField(
+                        controller: _searchController,
                             decoration: InputDecoration(
                               hintText: 'TRX No./Account No.',
                               border: OutlineInputBorder(borderRadius: BorderRadius.circular(6)),
                               contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
                               suffixIcon: IconButton(
                                 icon: const Icon(Icons.search, color: Colors.lightBlue),
-                                onPressed: () {},
+                            onPressed: () => _loadWithdrawHistory(),
                               ),
                             ),
                           ),
@@ -102,45 +220,143 @@ class WithdrawScreen extends StatelessWidget {
                       ],
                     ),
             ),
-            // Table
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8.0),
-              child: isMobile
-                  ? Column(
-                      children: _withdrawData
-                          .map((row) => Card(
-                                margin: const EdgeInsets.symmetric(vertical: 8),
+        
+        // History List
+        Expanded(
+          child: _isLoading
+              ? const Center(child: CircularProgressIndicator())
+              : _withdrawHistory.isEmpty
+                  ? const Center(
+                      child: Text(
+                        'No withdrawal history found',
+                        style: TextStyle(color: Colors.grey),
+                      ),
+                    )
+                  : isMobile
+                      ? _buildMobileHistoryList()
+                      : _buildDesktopHistoryTable(),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildNewWithdrawTab() {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Icon(
+            Icons.account_balance_wallet_outlined,
+            size: 80,
+            color: Colors.grey,
+          ),
+          const SizedBox(height: 16),
+          const Text(
+            'Create New Withdrawal',
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+              color: Colors.grey,
+            ),
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'Click the button below to start a new withdrawal',
+            style: TextStyle(color: Colors.grey),
+          ),
+          const SizedBox(height: 24),
+          ElevatedButton.icon(
+            onPressed: _navigateToNewWithdraw,
+            icon: const Icon(Icons.add),
+            label: const Text('New Withdrawal'),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.lightBlue,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMobileHistoryList() {
+    return ListView.builder(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      itemCount: _withdrawHistory.length,
+      itemBuilder: (context, index) {
+        final withdraw = _withdrawHistory[index];
+        return Card(
+          margin: const EdgeInsets.only(bottom: 12),
                                 child: Padding(
-                                  padding: const EdgeInsets.all(12.0),
+            padding: const EdgeInsets.all(16),
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      _withdrawRow('Account No.', row['account']),
-                                      _withdrawRow('TRX No.', row['trx']),
-                                      _withdrawRow('Amount', row['amount']),
-                                      _withdrawRow('Charge', row['charge']),
-                                      _withdrawRow('After Charge', row['afterCharge']),
-                                      _withdrawRow('Initiated At', row['initiated']),
-                                      _withdrawRow('Method', row['method'], color: Colors.blue),
-                                      Row(
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                         children: [
-                                          const Text('Status: ', style: TextStyle(fontWeight: FontWeight.bold)),
-                                          _StatusChip(label: row['statusLabel'], color: row['statusColor']),
+                    Text(
+                      'TRX: ${withdraw.trxId}',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: withdraw.statusColor,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        withdraw.statusText,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ),
                                         ],
                                       ),
                                       const SizedBox(height: 8),
+                Text('Account: ${withdraw.accountNumber}'),
+                Text('Amount: ${withdraw.amount.toStringAsFixed(2)} EUR'),
+                Text('Charge: ${withdraw.charge.toStringAsFixed(2)} EUR'),
+                Text('After Charge: ${withdraw.afterCharge.toStringAsFixed(2)} EUR'),
+                Text('Method: ${withdraw.method}'),
+                Text('Date: ${withdraw.initiatedAt}'),
+                const SizedBox(height: 12),
                                       Align(
                                         alignment: Alignment.centerRight,
-                                        child: _DetailsButton(),
+                  child: OutlinedButton(
+                    onPressed: () => _showWithdrawDetails(withdraw),
+                    style: OutlinedButton.styleFrom(
+                      side: const BorderSide(color: Colors.blue),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
+                    ),
+                    child: const Text('Details', style: TextStyle(color: Colors.blue, fontSize: 12)),
+                  ),
                                       ),
                                     ],
                                   ),
                                 ),
-                              ))
-                          .toList(),
-                    )
-                  : SingleChildScrollView(
+        );
+      },
+    );
+  }
+
+  Widget _buildDesktopHistoryTable() {
+    return SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
                       child: DataTable(
                         headingRowColor: MaterialStateProperty.all(const Color(0xFF22335C)),
                         dataRowColor: MaterialStateProperty.all(Colors.white),
@@ -155,139 +371,44 @@ class WithdrawScreen extends StatelessWidget {
                           DataColumn(label: Text('Status', style: TextStyle(color: Colors.white))),
                           DataColumn(label: Text('Action', style: TextStyle(color: Colors.white))),
                         ],
-                        rows: _withdrawData
-                            .map(
-                              (row) => DataRow(
+        rows: _withdrawHistory.map((withdraw) {
+          return DataRow(
                                 cells: [
-                                  DataCell(Text(row['account'])),
-                                  DataCell(Text(row['trx'])),
-                                  DataCell(Text(row['amount'])),
-                                  DataCell(Text(row['charge'])),
-                                  DataCell(Text(row['afterCharge'])),
-                                  DataCell(Text(row['initiated'])),
-                                  DataCell(Text(row['method'], style: const TextStyle(color: Colors.blue))),
-                                  DataCell(_StatusChip(label: row['statusLabel'], color: row['statusColor'])),
-                                  DataCell(_DetailsButton()),
-                                ],
-                              ),
-                            )
-                            .toList(),
-                      ),
-                    ),
-            ),
-            const SizedBox(height: 32),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _withdrawRow(String label, String value, {Color? color}) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2.0),
-      child: Row(
-        children: [
-          Text('$label: ', style: const TextStyle(fontWeight: FontWeight.bold)),
-          Expanded(
+              DataCell(Text(withdraw.accountNumber)),
+              DataCell(Text(withdraw.trxId)),
+              DataCell(Text('${withdraw.amount.toStringAsFixed(2)} EUR')),
+              DataCell(Text('${withdraw.charge.toStringAsFixed(2)} EUR')),
+              DataCell(Text('${withdraw.afterCharge.toStringAsFixed(2)} EUR')),
+              DataCell(Text(withdraw.initiatedAt)),
+              DataCell(Text(withdraw.method, style: const TextStyle(color: Colors.blue))),
+              DataCell(
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: withdraw.statusColor,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
             child: Text(
-              value,
-              style: TextStyle(color: color ?? Colors.black),
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _StatusChip extends StatelessWidget {
-  final String label;
-  final Color color;
-  const _StatusChip({required this.label, required this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    return Chip(
-      label: Text(label, style: const TextStyle(color: Colors.white, fontSize: 12)),
-      backgroundColor: color,
-      padding: const EdgeInsets.symmetric(horizontal: 8),
-    );
-  }
-}
-
-class _DetailsButton extends StatelessWidget {
-  const _DetailsButton();
-
-  @override
-  Widget build(BuildContext context) {
-    return OutlinedButton(
-      onPressed: () {},
+                    withdraw.statusText,
+                    style: const TextStyle(color: Colors.white, fontSize: 12),
+                  ),
+                ),
+              ),
+              DataCell(
+                OutlinedButton(
+                  onPressed: () => _showWithdrawDetails(withdraw),
       style: OutlinedButton.styleFrom(
         side: const BorderSide(color: Colors.blue),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
       ),
       child: const Text('Details', style: TextStyle(color: Colors.blue, fontSize: 12)),
+                ),
+              ),
+            ],
+          );
+        }).toList(),
+      ),
     );
   }
 }
-
-// Sample data for demonstration
-const List<Map<String, dynamic>> _withdrawData = [
-  {
-    'account': 'BG74TRUD40050124790Q7',
-    'trx': 'QW6R3BTCUT7Z',
-    'amount': '1,000.00 EUR',
-    'charge': '11.00 EUR',
-    'afterCharge': '989.00 EUR',
-    'initiated': '2025-07-03 10:48 PM',
-    'method': 'Gio internal (instant)',
-    'statusLabel': 'Rejected',
-    'statusColor': Colors.red,
-  },
-  {
-    'account': 'BG74TRUD40050124790Q7',
-    'trx': 'LSGW6BJH3PCQ',
-    'amount': '99,999.00 EUR',
-    'charge': '19.98 EUR',
-    'afterCharge': '99,980.01 EUR',
-    'initiated': '2025-07-03 10:47 PM',
-    'method': 'Crypto transfer',
-    'statusLabel': 'Approved',
-    'statusColor': Colors.green,
-  },
-  {
-    'account': 'BG74TRUD40050124790Q7',
-    'trx': 'QW6R3BTCUT7Z',
-    'amount': '3,655.00 EUR',
-    'charge': '37.68 EUR',
-    'afterCharge': '3,617.32 EUR',
-    'initiated': '2025-07-03 10:45 PM',
-    'method': 'Bank Transfer',
-    'statusLabel': 'Approved',
-    'statusColor': Colors.green,
-  },
-  {
-    'account': 'BG74TRUD40050124790Q7',
-    'trx': 'QLUYF2Y0N3B0',
-    'amount': '3,000.00 EUR',
-    'charge': '51.00 EUR',
-    'afterCharge': '2,949.00 EUR',
-    'initiated': '2025-07-03 10:43 PM',
-    'method': 'Bank Transfer',
-    'statusLabel': 'Approved',
-    'statusColor': Colors.green,
-  },
-  {
-    'account': 'BG74TRUD40050124790Q7',
-    'trx': 'HS6B9LZJ5B9F',
-    'amount': '1,500.00 EUR',
-    'charge': '15.00 EUR',
-    'afterCharge': '1,485.00 EUR',
-    'initiated': '2025-07-02 01:32 AM',
-    'method': 'Gio internal (instant)',
-    'statusLabel': 'Approved',
-    'statusColor': Colors.green,
-  },
-];

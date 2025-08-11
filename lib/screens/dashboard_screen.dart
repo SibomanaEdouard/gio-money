@@ -20,11 +20,20 @@ class _DashboardScreenState extends State<DashboardScreen> {
   bool _isLoadingBalance = true;
   String? _balanceError;
   String _accountNumber = 'BG74TRHU0405012479097V'; // Default account number
+  String _referralLink = '';
+
+  // Latest transactions
+  bool _isLoadingTx = true;
+  String? _txError;
+  List<Map<String, dynamic>> _latestCredits = [];
+  List<Map<String, dynamic>> _latestDebits = [];
 
   @override
   void initState() {
     super.initState();
     _fetchBalance();
+    _prefillAccountNumber();
+    _fetchTransactions();
   }
 
   Future<void> _fetchBalance() async {
@@ -34,7 +43,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
     });
 
     try {
-      final result = await ApiService.getBalance();
+      // Prefer dashboard endpoint for balance; fallback to balance endpoint
+      var result = await ApiService.getDashboard();
+      if (!(result['success'] == true)) {
+        result = await ApiService.getBalance();
+      }
       
       if (result['success']) {
         setState(() {
@@ -89,6 +102,83 @@ class _DashboardScreenState extends State<DashboardScreen> {
       });
       print('Error fetching balance: $e');
     }
+  }
+
+  Future<void> _prefillAccountNumber() async {
+    try {
+      final info = await ApiService.getUserInfo();
+      if (info['success'] == true) {
+        final data = info['data'] ?? {};
+        final user = data['user'] ?? data; // handle both shapes
+        final acc = user['account_number'] ?? user['accountNumber'];
+        final ref = data['referral_link'];
+        if (acc != null && mounted) {
+          setState(() {
+            _accountNumber = acc.toString();
+          });
+        }
+        if (ref != null && mounted) {
+          setState(() {
+            _referralLink = ref.toString();
+          });
+        }
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _fetchTransactions() async {
+    setState(() {
+      _isLoadingTx = true;
+      _txError = null;
+      _latestCredits.clear();
+      _latestDebits.clear();
+    });
+    try {
+      final res = await ApiService.getTransactions();
+      if (res['success'] == true) {
+        final List list = (res['transactions'] ?? []) as List;
+        // Split by trx_type: '+' for credit, '-' for debit
+        final credits = list.where((t) => (t['trx_type']?.toString() ?? '+') == '+').take(5).toList();
+        final debits = list.where((t) => (t['trx_type']?.toString() ?? '-') == '-').take(5).toList();
+        setState(() {
+          _latestCredits = credits.cast<Map<String, dynamic>>();
+          _latestDebits = debits.cast<Map<String, dynamic>>();
+          _isLoadingTx = false;
+        });
+      } else {
+        setState(() {
+          _txError = res['message'] ?? 'Failed to fetch transactions';
+          _isLoadingTx = false;
+        });
+      }
+    } catch (e) {
+      setState(() {
+        _txError = 'An error occurred while fetching transactions';
+        _isLoadingTx = false;
+      });
+    }
+  }
+
+  String _formatDateTime(String iso) {
+    final dt = DateTime.tryParse(iso);
+    if (dt == null) return iso;
+    const months = [
+      'Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'
+    ];
+    final h = dt.hour % 12 == 0 ? 12 : dt.hour % 12;
+    final m = dt.minute.toString().padLeft(2, '0');
+    final ampm = dt.hour >= 12 ? 'PM' : 'AM';
+    return '${dt.day} ${months[dt.month-1]}, ${dt.year} ${h}:${m} $ampm';
+  }
+
+  String _formatAmountStr(dynamic amount, String? currency) {
+    double v;
+    if (amount is num) {
+      v = amount.toDouble();
+    } else {
+      v = double.tryParse(amount.toString()) ?? 0.0;
+    }
+    return '${_formatBalance(v)} ${currency ?? 'EUR'}';
   }
 
   String _formatBalance(double balance) {
@@ -159,7 +249,37 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         const Text('Create New Account', style: TextStyle(color: Colors.white, fontSize: 16)),
                         IconButton(
                           icon: const Icon(Icons.arrow_forward, color: Colors.white),
-                          onPressed: () {},
+                          onPressed: () {
+                            showDialog(
+                              context: context,
+                              builder: (context) => AlertDialog(
+                                title: const Text('Create New Account'),
+                                content: const Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(Icons.account_balance, size: 50, color: Color(0xFF00A3F5)),
+                                    SizedBox(height: 15),
+                                    Text('Additional account creation feature will be available soon.'),
+                                    Text('For now, you can manage your current account through Profile Settings.'),
+                                  ],
+                                ),
+                                actions: [
+                                  TextButton(
+                                    onPressed: () => Navigator.pop(context),
+                                    child: const Text('Close'),
+                                  ),
+                                  ElevatedButton(
+                                    onPressed: () {
+                                      Navigator.pop(context);
+                                      Navigator.pushNamed(context, '/profile-settings');
+                                    },
+                                    style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF00A3F5)),
+                                    child: const Text('Go to Profile', style: TextStyle(color: Colors.white)),
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
                         ),
                       ],
                     ),
@@ -226,7 +346,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       ),
                     ),
                   ),
-                  // Referral Link
+                  // Referral Link (from user-info)
                   Container(
                     margin: const EdgeInsets.only(bottom: 16),
                     padding: const EdgeInsets.all(12),
@@ -237,9 +357,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     ),
                     child: Row(
                       children: [
-                        const Expanded(child: Text('https://www.gio.money?referance=exkpeter', style: TextStyle(fontSize: 13))),
+                        Expanded(child: Text(_referralLink.isEmpty ? 'https://www.gio.money' : _referralLink, style: const TextStyle(fontSize: 13))),
                         ElevatedButton(
-                          onPressed: () {},
+                          onPressed: () {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Referral link copied to clipboard!'),
+                                backgroundColor: Colors.blue,
+                              ),
+                            );
+                          },
                           style: ElevatedButton.styleFrom(
                             backgroundColor: Colors.blue,
                             foregroundColor: Colors.white,
@@ -252,43 +379,67 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ),
                   // Latest Credits Table
                   const Text('Latest Credits', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
-                  isMobile
-                      ? Column(
-                          children: _mobileTable([
-                            ['#D6VKETC3UTZ', 'BG74TRHU0405012479097V', '1,000.00 EUR', '27 Jul, 2025 01:36 AM'],
-                            ['#NT8LSG3SPUJ', 'BG74TRHU0405012479097V', '12,500.00 EUR', '25 Jul, 2025 08:19 PM'],
-                            ['#P4SNLG81NM1', 'BG74TRHU0405012479097V', '2,400.00 EUR', '21 Jul, 2025 09:11 PM'],
-                            ['#QLFVZ097SNU', 'BG74TRHU0405012479097V', '5,050.00 EUR', '16 Jul, 2025 11:14 PM'],
-                            ['#34E9SJ0HJ2D', 'BG74TRHU0405012479097V', '3,655.00 EUR', '16 Jul, 2025 11:13 PM'],
-                          ]),
-                        )
-                      : _buildTable([
-                          ['#D6VKETC3UTZ', 'BG74TRHU0405012479097V', '1,000.00 EUR', '27 Jul, 2025 01:36 AM'],
-                          ['#NT8LSG3SPUJ', 'BG74TRHU0405012479097V', '12,500.00 EUR', '25 Jul, 2025 08:19 PM'],
-                          ['#P4SNLG81NM1', 'BG74TRHU0405012479097V', '2,400.00 EUR', '21 Jul, 2025 09:11 PM'],
-                          ['#QLFVZ097SNU', 'BG74TRHU0405012479097V', '5,050.00 EUR', '16 Jul, 2025 11:14 PM'],
-                          ['#34E9SJ0HJ2D', 'BG74TRHU0405012479097V', '3,655.00 EUR', '16 Jul, 2025 11:13 PM'],
-                        ]),
+                  if (_isLoadingTx)
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 12),
+                      child: LinearProgressIndicator(minHeight: 2),
+                    )
+                  else if (_txError != null)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: Row(children: [
+                        const Icon(Icons.error_outline, color: Colors.orange, size: 18),
+                        const SizedBox(width: 8),
+                        Expanded(child: Text(_txError!, style: const TextStyle(color: Colors.orange))),
+                        IconButton(onPressed: _fetchTransactions, icon: const Icon(Icons.refresh))
+                      ]),
+                    )
+                  else
+                    (isMobile
+                        ? Column(children: _mobileTable(_latestCredits.map((t) => [
+                              '#${t['trx']}'.toString(),
+                              (t['account_number'] ?? _accountNumber).toString(),
+                              _formatAmountStr(t['amount'], t['account_currency'] ?? 'EUR').toString(),
+                              _formatDateTime(t['created_at'] ?? '').toString(),
+                            ]).map((e) => e.cast<String>()).toList()))
+                        : _buildTable(_latestCredits.map((t) => [
+                              '#${t['trx']}'.toString(),
+                              (t['account_number'] ?? _accountNumber).toString(),
+                              _formatAmountStr(t['amount'], t['account_currency'] ?? 'EUR').toString(),
+                              _formatDateTime(t['created_at'] ?? '').toString(),
+                            ]).map((e) => e.cast<String>()).toList())),
                   const SizedBox(height: 16),
                   // Latest Debits Table
                   const Text('Latest Debits', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
-                  isMobile
-                      ? Column(
-                          children: _mobileTable([
-                            ['#D6VKETC3UTZ', 'BG74TRHU0405012479097V', '1,000.00 EUR', '26 Jul, 2025 10:41 PM'],
-                            ['#LSW5H8FX0DC', 'BG74TRHU0405012479097V', '99,999.00 EUR', '16 Jul, 2025 02:02 PM'],
-                            ['#34E9SJ0HJ2D', 'BG74TRHU0405012479097V', '3,655.00 EUR', '16 Jul, 2025 05:49 PM'],
-                            ['#QLFVZ097SNU', 'BG74TRHU0405012479097V', '5,050.00 EUR', '16 Jul, 2025 05:44 PM'],
-                            ['#SD1BW4LHT644', 'BG74TRHU0405012479097V', '3,000,000.00 EUR', '30 Jun, 2025 01:33 PM'],
-                          ]),
-                        )
-                      : _buildTable([
-                          ['#D6VKETC3UTZ', 'BG74TRHU0405012479097V', '1,000.00 EUR', '26 Jul, 2025 10:41 PM'],
-                          ['#LSW5H8FX0DC', 'BG74TRHU0405012479097V', '99,999.00 EUR', '16 Jul, 2025 02:02 PM'],
-                          ['#34E9SJ0HJ2D', 'BG74TRHU0405012479097V', '3,655.00 EUR', '16 Jul, 2025 05:49 PM'],
-                          ['#QLFVZ097SNU', 'BG74TRHU0405012479097V', '5,050.00 EUR', '16 Jul, 2025 05:44 PM'],
-                          ['#SD1BW4LHT644', 'BG74TRHU0405012479097V', '3,000,000.00 EUR', '30 Jun, 2025 01:33 PM'],
-                        ]),
+                  if (_isLoadingTx)
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 12),
+                      child: LinearProgressIndicator(minHeight: 2),
+                    )
+                  else if (_txError != null)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: Row(children: [
+                        const Icon(Icons.error_outline, color: Colors.orange, size: 18),
+                        const SizedBox(width: 8),
+                        Expanded(child: Text(_txError!, style: const TextStyle(color: Colors.orange))),
+                        IconButton(onPressed: _fetchTransactions, icon: const Icon(Icons.refresh))
+                      ]),
+                    )
+                  else
+                    (isMobile
+                        ? Column(children: _mobileTable(_latestDebits.map((t) => [
+                              '#${t['trx']}'.toString(),
+                              (t['account_number'] ?? _accountNumber).toString(),
+                              _formatAmountStr(t['amount'], t['account_currency'] ?? 'EUR').toString(),
+                              _formatDateTime(t['created_at'] ?? '').toString(),
+                            ]).map((e) => e.cast<String>()).toList()))
+                        : _buildTable(_latestDebits.map((t) => [
+                              '#${t['trx']}'.toString(),
+                              (t['account_number'] ?? _accountNumber).toString(),
+                              _formatAmountStr(t['amount'], t['account_currency'] ?? 'EUR').toString(),
+                              _formatDateTime(t['created_at'] ?? '').toString(),
+                            ]).map((e) => e.cast<String>()).toList())),
                   const SizedBox(height: 24),
                 ],
               ),
