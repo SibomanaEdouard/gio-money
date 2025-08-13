@@ -257,22 +257,23 @@ class _VerificationStatusScreenState extends State<VerificationStatusScreen> {
                             },
                           ),
                           
-                          _buildVerificationItem(
-                            icon: Icons.phone_android,
-                            title: 'Mobile Verification',
-                            description: _authStatus!['sv'] == 1
-                                ? 'Your mobile number has been verified'
-                                : 'Please verify your mobile number',
-                            isVerified: _authStatus!['sv'] == 1,
-                            onTap: () {
-                              // Navigate to mobile verification
-                              Navigator.pushNamed(
-                                context,
-                                '/mobile-verification',
-                                arguments: _authStatus!['email'] ?? '',
-                              );
-                            },
-                          ),
+                          // Mobile verification removed as per client requirements (email-only verification)
+                          // _buildVerificationItem(
+                          //   icon: Icons.phone_android,
+                          //   title: 'Mobile Verification',
+                          //   description: _authStatus!['sv'] == 1
+                          //       ? 'Your mobile number has been verified'
+                          //       : 'Please verify your mobile number',
+                          //   isVerified: _authStatus!['sv'] == 1,
+                          //   onTap: () {
+                          //     // Navigate to mobile verification
+                          //     Navigator.pushNamed(
+                          //       context,
+                          //       '/mobile-verification',
+                          //       arguments: _authStatus!['email'] ?? '',
+                          //     );
+                          //   },
+                          // ),
                           
                           if (_authStatus!['kv'] != null)
                             _buildVerificationItem(
@@ -376,13 +377,15 @@ class _VerificationStatusScreenState extends State<VerificationStatusScreen> {
                                     '/email-verification',
                                     arguments: _authStatus!['email'] ?? '',
                                   );
-                                } else if (_authStatus!['sv'] != 1) {
-                                  Navigator.pushNamed(
-                                    context,
-                                    '/mobile-verification',
-                                    arguments: _authStatus!['email'] ?? '',
-                                  );
                                 }
+                                // Mobile verification removed as per client requirements (email-only)
+                                // else if (_authStatus!['sv'] != 1) {
+                                //   Navigator.pushNamed(
+                                //     context,
+                                //     '/mobile-verification',
+                                //     arguments: _authStatus!['email'] ?? '',
+                                //   );
+                                // }
                               },
                               child: const Text(
                                 'Continue Verification',
