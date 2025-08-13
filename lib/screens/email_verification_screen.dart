@@ -84,8 +84,8 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
             ),
           );
           
-          // Navigate to mobile verification or dashboard based on user status
-          Navigator.pushReplacementNamed(context, '/mobile-verification', arguments: widget.email);
+                      // Navigate directly to dashboard (skipping mobile verification as per client requirements)
+            Navigator.pushReplacementNamed(context, '/dashboard');
         }
       } else {
         _showErrorSnackBar(result['message'] ?? 'Failed to verify email');

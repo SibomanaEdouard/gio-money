@@ -36,6 +36,7 @@ import 'screens/account_settings_screen.dart';
 import 'screens/card_management_screen.dart';
 import 'screens/notifications_screen.dart';
 import 'screens/kyc_screen.dart';
+import 'screens/kyc_verification_screen.dart';
 
 import 'screens/email_verification_screen.dart';
 import 'screens/mobile_verification_screen.dart';
@@ -125,6 +126,10 @@ class MyApp extends StatelessWidget {
         '/card_management': (context) => const CardManagementScreen(),
         '/notifications': (context) => NotificationsScreen(),
         '/kyc': (context) => const KYCScreen(),
+        '/kyc-verification': (context) {
+          final sessionUrl = ModalRoute.of(context)?.settings.arguments as String?;
+          return KycVerificationScreen(sessionUrl: sessionUrl);
+        },
 
         '/email-verification': (context) {
           final email = ModalRoute.of(context)?.settings.arguments as String? ?? '';

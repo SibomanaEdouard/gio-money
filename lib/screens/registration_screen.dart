@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'dart:math';
 import '../services/api_service.dart';
 import '../services/auth_service.dart';
-import '../services/captcha_service.dart';
+import '../services/google_auth_service.dart';
 import '../widgets/logo_widget.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 
 class RegistrationScreen extends StatefulWidget {
   const RegistrationScreen({super.key});
@@ -13,50 +13,44 @@ class RegistrationScreen extends StatefulWidget {
 }
 
 class _RegistrationScreenState extends State<RegistrationScreen> {
-  bool _agreed = false;
-  bool _passwordVisible = false;
-  bool _confirmPasswordVisible = false;
   bool _isLoading = false;
-  String _currentCaptcha = '';
-  
-  // Form controllers
-  final TextEditingController _firstNameController = TextEditingController();
-  final TextEditingController _lastNameController = TextEditingController();
-  final TextEditingController _emailController = TextEditingController();
-  final TextEditingController _passwordController = TextEditingController();
-  final TextEditingController _confirmPasswordController = TextEditingController();
-  final TextEditingController _captchaController = TextEditingController();
 
   @override
   void initState() {
     super.initState();
     _checkAuthStatus();
-    _generateCaptcha();
-  }
-
-  void _generateCaptcha() {
-    setState(() {
-      _currentCaptcha = CaptchaService.generateCaptcha();
-    });
-    // Debug: Print captcha for testing
-    print('Generated Captcha: $_currentCaptcha');
   }
 
   Future<void> _checkAuthStatus() async {
+    print('Checking authentication status...');
+    
+    // Check if user is already logged in via our backend
     final isLoggedIn = await AuthService.isLoggedIn();
     if (isLoggedIn && mounted) {
+      print('User is already logged in, redirecting to dashboard...');
       Navigator.pushReplacementNamed(context, '/dashboard');
+      return;
     }
+    
+    // Check if user is signed in with Google but not with our backend
+    if (kIsWeb) {
+      try {
+        final googleUser = await GoogleAuthService.getCurrentUser();
+        if (googleUser != null && mounted) {
+          print('User is signed in with Google but not with backend, attempting auto-login...');
+          // Try to automatically authenticate with backend using existing Google session
+          await _handleGoogleAuth();
+        }
+      } catch (e) {
+        print('Error checking Google auth status: $e');
+      }
+    }
+    
+    print('User is not logged in, staying on registration screen');
   }
 
   @override
   void dispose() {
-    _firstNameController.dispose();
-    _lastNameController.dispose();
-    _emailController.dispose();
-    _passwordController.dispose();
-    _confirmPasswordController.dispose();
-    _captchaController.dispose();
     super.dispose();
   }
 
@@ -74,237 +68,70 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
           'Create New Account',
           style: TextStyle(color: Colors.white),
         ),
-        actions: [
-          // Debug logout button for testing
-          IconButton(
-            icon: const Icon(Icons.logout, color: Colors.white),
-            onPressed: () async {
-              await AuthService.logout();
-              if (mounted) {
-                Navigator.pushReplacementNamed(context, '/login');
-              }
-            },
-          ),
-        ],
       ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: SingleChildScrollView(
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
+              const SizedBox(height: 40),
               // Top Welcome Box
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
-                margin: const EdgeInsets.only(bottom: 24),
+                padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 24),
                 decoration: BoxDecoration(
                   color: const Color(0xFF2A4067),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(16),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     // Gio Money Logo
                     const LogoWidget(
-                      width: 120,
-                      height: 120,
+                      width: 140,
+                      height: 140,
                       showText: false,
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 24),
                     const Text(
-                      'Welcome!',
+                      'Welcome to Gio Money!',
                       style: TextStyle(
                         color: Colors.white,
-                        fontSize: 24,
+                        fontSize: 28,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 12),
                     const Text(
-                      'Provide your information to create a new account.',
+                      'Create your account using Google authentication for enhanced security and convenience.',
                       style: TextStyle(
                         color: Colors.white70,
-                        fontSize: 15,
+                        fontSize: 16,
+                        height: 1.4,
                       ),
                       textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 16),
-                    OutlinedButton.icon(
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: Colors.blue[200],
-                        side: BorderSide(color: Colors.blue[200]!),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                      ),
-                      icon: const Icon(Icons.arrow_back, color: Color(0xFF4285F4)),
-                      label: const Text(
-                        'Back to Home',
-                        style: TextStyle(color: Color(0xFF4285F4)),
-                      ),
-                      onPressed: () {
-                        Navigator.pop(context);
-                      },
                     ),
                   ],
                 ),
               ),
-              // Google Register Button
+              const SizedBox(height: 40),
+
+              // Google Register Button (Primary)
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF4285F4),
                     foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    padding: const EdgeInsets.symmetric(vertical: 18),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(6),
+                      borderRadius: BorderRadius.circular(12),
                     ),
+                    elevation: 4,
                   ),
-                  icon: const Icon(Icons.g_mobiledata, size: 28),
-                  label: const Text(
-                    'Register with Google',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                  ),
-                  onPressed: () {},
-                ),
-              ),
-              const SizedBox(height: 16),
-              // OR Divider
-              Row(
-                children: [
-                  Expanded(child: Divider(color: Colors.white54)),
-                  const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 8.0),
-                    child: Text('OR', style: TextStyle(color: Colors.white70)),
-                  ),
-                  Expanded(child: Divider(color: Colors.white54)),
-                ],
-              ),
-              const SizedBox(height: 16),
-              // First Name Field with red asterisk
-              _buildLabel('First Name'),
-              _buildTextField('First Name', controller: _firstNameController),
-              const SizedBox(height: 10),
-              _buildLabel('Last Name'),
-              _buildTextField('Last Name', controller: _lastNameController),
-              const SizedBox(height: 10),
-              _buildLabel('E-Mail Address'),
-              _buildTextField('E-Mail Address', controller: _emailController),
-              const SizedBox(height: 10),
-              _buildLabel('Password'),
-              _buildTextField('Password', obscureText: true, controller: _passwordController),
-              const SizedBox(height: 10),
-              _buildLabel('Confirm Password'),
-              _buildTextField('Confirm Password', obscureText: true, controller: _confirmPasswordController),
-              const SizedBox(height: 10),
-
-              // Captcha Section
-              _buildLabel('Captcha'),
-              const SizedBox(height: 6),
-              Container(
-                padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-                decoration: BoxDecoration(
-                  color: Color(0xFF192B4D),
-                  borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: Colors.white24),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
-                      children: _currentCaptcha.split('').asMap().entries.map((entry) {
-                        final index = entry.key;
-                        final digit = entry.value;
-                        final random = Random(index); // Use index for consistent rotation
-                        final rotation = (random.nextDouble() - 0.5) * 0.3; // Random rotation between -15 and +15 degrees
-                        
-                        return Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 4),
-                          child: Transform.rotate(
-                            angle: rotation,
-                            child: Text(
-                              digit,
-                              style: const TextStyle(
-                                color: Colors.lightBlue,
-                                fontSize: 22,
-                                letterSpacing: 2,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                        );
-                      }).toList(),
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.refresh, color: Colors.lightBlue),
-                      onPressed: _generateCaptcha,
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 10),
-              _buildTextField('Enter Captcha', controller: _captchaController),
-              const SizedBox(height: 16),
-
-              // Agreement Section
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Checkbox(
-                    value: _agreed,
-                    onChanged: (value) {
-                      setState(() {
-                        _agreed = value ?? false;
-                      });
-                    },
-                    activeColor: Colors.blue,
-                  ),
-                  Expanded(
-                    child: RichText(
-                      text: TextSpan(
-                        style: const TextStyle(color: Colors.white70, fontSize: 14),
-                        children: [
-                          const TextSpan(text: 'I agree with '),
-                          TextSpan(
-                            text: 'Privacy Policy',
-                            style: const TextStyle(color: Colors.blueAccent, decoration: TextDecoration.underline),
-                          ),
-                          const TextSpan(text: ', '),
-                          TextSpan(
-                            text: 'Terms of Service Acceptance contract',
-                            style: const TextStyle(color: Colors.blueAccent, decoration: TextDecoration.underline),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 20),
-
-              // Register Button (full width, enabled only if agreed)
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: _agreed ? Colors.blue[700] : Colors.blue[300],
-                    foregroundColor: Colors.white, // Always white text
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    elevation: _agreed ? 2 : 0,
-                    // Force white text even when disabled
-                    disabledForegroundColor: Colors.white.withOpacity(0.7),
-                  ),
-                  onPressed: _agreed && !_isLoading
-                      ? () async {
-                          await _handleRegistration();
-                        }
-                      : null,
-                  child: _isLoading
+                  icon: const Icon(Icons.g_mobiledata, size: 32),
+                  label: _isLoading
                       ? const SizedBox(
                           height: 20,
                           width: 20,
@@ -313,11 +140,74 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                             valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                           ),
                         )
-                      : const Text('Register'),
+                      : const Text(
+                          'Continue with Google',
+                          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+                        ),
+                  onPressed: _isLoading ? null : _handleGoogleAuth,
                 ),
               ),
-              const SizedBox(height: 10),
-              // Removed bottom Back to Home button
+              const SizedBox(height: 24),
+
+              // Information Card
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF2A4067).withOpacity(0.7),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Colors.white24),
+                ),
+                child: Column(
+                  children: [
+                    Icon(
+                      Icons.security,
+                                color: Colors.lightBlue,
+                      size: 40,
+                    ),
+                    const SizedBox(height: 12),
+                    const Text(
+                      'Secure & Fast Registration',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                              ),
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'We use Google authentication for secure login and Didit.me for KYC verification to ensure your account safety.',
+                      style: TextStyle(
+                        color: Colors.white70,
+                        fontSize: 14,
+                        height: 1.4,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 32),
+
+              // Back to Home Button
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: Colors.blue[200],
+                  side: BorderSide(color: Colors.blue[200]!, width: 1.5),
+                    shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 24),
+                ),
+                icon: const Icon(Icons.arrow_back, color: Color(0xFF4285F4)),
+                label: const Text(
+                  'Back to Home',
+                  style: TextStyle(color: Color(0xFF4285F4), fontSize: 16),
+                ),
+                onPressed: () {
+                  Navigator.pop(context);
+                },
+              ),
             ],
           ),
         ),
@@ -325,202 +215,118 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
     );
   }
 
-  // Helper for label with red asterisk
-  Widget _buildLabel(String label) {
-    return RichText(
-      text: TextSpan(
-        text: label,
-        style: const TextStyle(color: Colors.white, fontSize: 16),
-        children: const [
-          TextSpan(
-            text: ' *',
-            style: TextStyle(color: Colors.red, fontSize: 16),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // Handle registration
-  Future<void> _handleRegistration() async {
-    // Validate form
-    if (_firstNameController.text.isEmpty ||
-        _lastNameController.text.isEmpty ||
-        _emailController.text.isEmpty ||
-        _passwordController.text.isEmpty ||
-        _confirmPasswordController.text.isEmpty) {
-      _showErrorSnackBar('Please fill in all required fields');
-      return;
-    }
-
-    if (_passwordController.text != _confirmPasswordController.text) {
-      _showErrorSnackBar('Passwords do not match');
-      return;
-    }
-
-    if (!_agreed) {
-      _showErrorSnackBar('Please agree to the terms and conditions');
-      return;
-    }
-
-    if (!CaptchaService.validateCaptcha(_captchaController.text)) {
-      _showErrorSnackBar('Invalid captcha');
-      return;
-    }
-
+  // Handle Google Authentication
+  Future<void> _handleGoogleAuth() async {
     setState(() {
       _isLoading = true;
     });
 
     try {
-      final result = await ApiService.register(
-        firstName: _firstNameController.text,
-        lastName: _lastNameController.text,
-        email: _emailController.text,
-        password: _passwordController.text,
-        passwordConfirmation: _confirmPasswordController.text,
-        agree: _agreed,
+      // Step 1: Sign in with Google to get the access token
+      print('Starting Google authentication...');
+      final googleSignInResult = await GoogleAuthService.signInWithGoogle();
+      
+      if (googleSignInResult == null) {
+        setState(() {
+          _isLoading = false;
+        });
+        _showErrorSnackBar('Google sign-in was cancelled or popup was blocked. Please try again.');
+        return;
+      }
+
+      print('Google authentication successful, calling backend...');
+
+      // Step 2: Use the Google access token to authenticate with your backend
+      final result = await ApiService.socialLogin(
+        provider: 'google',
+        accessToken: googleSignInResult.accessToken, // Real Google access token!
       );
 
       setState(() {
         _isLoading = false;
       });
 
-      // Debug: Print the result
-      print('Registration Result: $result');
+      print('Backend Auth Result: $result');
 
       if (result['success']) {
-        // Show success message and navigate to dashboard
         if (mounted) {
-          // Store the access token for future API calls
           final token = result['token'];
           final user = result['user'];
           
           // Save authentication data
           await AuthService.saveAuthData(token: token, user: user);
           
-          print('Registration successful!');
-          print('Access Token: $token');
+          print('Google Auth successful!');
+          print('Backend Access Token: $token');
           print('User: $user');
+          print('Google User Info: ${googleSignInResult.user.email}');
           
+          // Show success message
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Registration successful! Please complete your profile.'),
+            SnackBar(
+              content: Text('Welcome ${googleSignInResult.user.displayName ?? googleSignInResult.user.email}!'),
               backgroundColor: Colors.green,
+              duration: const Duration(seconds: 3),
             ),
           );
           
-          // Navigate to profile completion first
-          Navigator.pushReplacementNamed(
-            context, 
-            '/profile-completion',
-            arguments: _emailController.text,
-          );
-        }
-      } else {
-        // Show error messages
-        String errorMessage = 'Something went wrong';
-        
-        if (result['errors'] != null) {
-          if (result['errors'] is List) {
-            final errors = result['errors'] as List<dynamic>;
-            if (errors.isNotEmpty) {
-              errorMessage = errors.join(', ');
-            }
-          } else if (result['errors'] is Map) {
-            final errors = result['errors'] as Map<String, dynamic>;
-            final errorList = <String>[];
-            errors.forEach((key, value) {
-              if (value is List) {
-                errorList.addAll(value.cast<String>());
-              } else if (value is String) {
-                errorList.add(value);
-              }
-            });
-            if (errorList.isNotEmpty) {
-              errorMessage = errorList.join(', ');
-            }
+          // Check if user needs to complete profile
+          if (user['profile_complete'] == 0) {
+            // Navigate to profile completion
+            Navigator.pushReplacementNamed(
+              context, 
+              '/profile-completion',
+              arguments: googleSignInResult.user.email,
+            );
+          } else {
+            // Profile is complete, proceed to email verification
+            Navigator.pushReplacementNamed(
+              context, 
+              '/email-verification',
+              arguments: googleSignInResult.user.email,
+            );
           }
         }
-        
-        print('Registration Error: $result');
+      } else {
+        // Handle specific backend errors
+        String errorMessage = 'Google authentication failed. Please try again.';
+        if (result['errors'] != null) {
+          if (result['errors'] is List) {
+            errorMessage = (result['errors'] as List).join(', ');
+          } else if (result['errors'] is String) {
+            errorMessage = result['errors'];
+          }
+        }
         _showErrorSnackBar(errorMessage);
       }
     } catch (e) {
       setState(() {
         _isLoading = false;
       });
-      _showErrorSnackBar('An error occurred during registration');
+      print('Google Auth Error: $e');
+      
+      // Provide specific error messages based on the error type
+      String errorMessage = 'An error occurred during Google authentication.';
+      
+      if (e.toString().contains('popup_closed')) {
+        errorMessage = 'Google sign-in popup was closed. Please allow popups for this site and try again.';
+      } else if (e.toString().contains('network')) {
+        errorMessage = 'Network error. Please check your internet connection and try again.';
+      } else if (e.toString().contains('access_token')) {
+        errorMessage = 'Failed to get access token from Google. Please try again.';
+      }
+      
+      _showErrorSnackBar(errorMessage);
     }
   }
+
+
 
   void _showErrorSnackBar(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
         backgroundColor: Colors.red,
-      ),
-    );
-  }
-
-  // Helper for styled text field
-  Widget _buildTextField(String label, {bool obscureText = false, TextEditingController? controller}) {
-    bool isPassword = label == 'Password';
-    bool isConfirmPassword = label == 'Confirm Password';
-
-    return TextFormField(
-      controller: controller,
-      obscureText: isPassword
-          ? !_passwordVisible
-          : isConfirmPassword
-              ? !_confirmPasswordVisible
-              : obscureText,
-      style: const TextStyle(color: Colors.white),
-      decoration: InputDecoration(
-        filled: true,
-        fillColor: const Color(0xFF2A4067),
-        labelText: null,
-        hintText: label,
-        hintStyle: const TextStyle(color: Colors.white54),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(6),
-          borderSide: const BorderSide(color: Colors.white24),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(6),
-          borderSide: const BorderSide(color: Colors.white24),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(6),
-          borderSide: const BorderSide(color: Colors.blueAccent),
-        ),
-        disabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(6),
-          borderSide: const BorderSide(color: Colors.white24),
-        ),
-        isDense: true,
-        contentPadding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
-        suffixIcon: (isPassword || isConfirmPassword)
-            ? IconButton(
-                icon: Icon(
-                  (isPassword
-                          ? _passwordVisible
-                          : _confirmPasswordVisible)
-                      ? Icons.visibility
-                      : Icons.visibility_off,
-                  color: Colors.white54,
-                ),
-                onPressed: () {
-                  setState(() {
-                    if (isPassword) {
-                      _passwordVisible = !_passwordVisible;
-                    } else if (isConfirmPassword) {
-                      _confirmPasswordVisible = !_confirmPasswordVisible;
-                    }
-                  });
-                },
-              )
-            : null,
       ),
     );
   }
