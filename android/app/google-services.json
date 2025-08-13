@@ -1,0 +1,48 @@
+{
+    "project_info": {
+      "project_number": "482408121518",
+      "firebase_url": "https://translator-346011-default-rtdb.firebaseio.com",
+      "project_id": "translator-346011",
+      "storage_bucket": "translator-346011.firebasestorage.app"
+    },
+    "client": [
+      {
+        "client_info": {
+          "mobilesdk_app_id": "1:482408121518:android:12d1d595f28135ef9e993f",
+          "android_client_info": {
+            "package_name": "com.example.gio_money_app"
+          }
+        },
+        "oauth_client": [
+          {
+            "client_id": "482408121518-hm3sk18krqmkv3dif3k340juflqvo2a5.apps.googleusercontent.com",
+            "client_type": 1,
+            "android_info": {
+              "package_name": "com.example.gio_money_app",
+              "certificate_hash": "1c9098c6579f4bae27fcbee71031e0865796752e"
+            }
+          },
+          {
+            "client_id": "482408121518-40dc1d18lgdhi7g5j8gl6gnngpkj65ua.apps.googleusercontent.com",
+            "client_type": 3
+          }
+        ],
+        "api_key": [
+          {
+            "current_key": "AIzaSyAndb2NTNBR82D45IAGD7Dwjr1nzjQO4Y4"
+          }
+        ],
+        "services": {
+          "appinvite_service": {
+            "other_platform_oauth_client": [
+              {
+                "client_id": "482408121518-40dc1d18lgdhi7g5j8gl6gnngpkj65ua.apps.googleusercontent.com",
+                "client_type": 3
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "configuration_version": "1"
+  }

@@ -195,6 +195,95 @@ class ApiService {
     }
   }
 
+  // Social Login API (Google, Facebook, etc.)
+  static Future<Map<String, dynamic>> socialLogin({
+    required String provider,
+    required String accessToken,
+  }) async {
+    try {
+      final requestBody = {
+        'provider': provider,
+        'token': accessToken, // Changed from 'access_token' to 'token' to match backend expectation
+      };
+      
+      // Debug: Print the request body
+      print('Social Login Request Body: ${jsonEncode(requestBody)}');
+      print('Social Login Request URL: $baseUrl/social-login');
+      
+      final response = await http.post(
+        Uri.parse('$baseUrl/social-login'),
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode(requestBody),
+      ).timeout(const Duration(seconds: 30));
+
+      // Debug: Print response details
+      print('Social Login Response Status: ${response.statusCode}');
+      print('Social Login Response Body: ${response.body}');
+      
+      final data = jsonDecode(response.body);
+      
+      // Debug: Print the response for troubleshooting
+      print('Social Login API Response: $data');
+
+      // Check if the API returned an error status
+      if (data['status'] == 'error') {
+        print('Social Login API Error Response: $data');
+        List<String> errorMessages = [];
+        
+        if (data['message'] != null) {
+          if (data['message'] is Map && data['message']['error'] != null) {
+            if (data['message']['error'] is List) {
+              errorMessages = List<String>.from(data['message']['error']);
+            } else if (data['message']['error'] is String) {
+              errorMessages = [data['message']['error']];
+            }
+          } else if (data['message'] is String) {
+            errorMessages = [data['message']];
+          }
+        }
+        
+        if (errorMessages.isEmpty) {
+          errorMessages = ['Social login failed'];
+        }
+        
+        return {
+          'success': false,
+          'errors': errorMessages,
+        };
+      }
+
+      // Check if the API returned a success status
+      if (data['status'] == 'success') {
+        return {
+          'success': true,
+          'data': data['data'],
+          'token': data['data']['access_token'],
+          'user': data['data']['user'],
+        };
+      }
+
+      if (response.statusCode == 200) {
+        return {
+          'success': true,
+          'data': data,
+        };
+      } else {
+        return {
+          'success': false,
+          'errors': data['errors'] ?? {'general': ['Social login failed']},
+        };
+      }
+    } catch (e) {
+      print('Social Login Network Error: $e');
+      return {
+        'success': false,
+        'errors': ['Network error: $e'],
+      };
+    }
+  }
+
   // Get user balance
   static Future<Map<String, dynamic>> getBalance() async {
     try {

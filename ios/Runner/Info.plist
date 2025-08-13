@@ -49,5 +49,16 @@
 	<string>This app needs access to your camera to take profile photos.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>This app needs access to your photo library to select profile photos.</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.googleusercontent.apps.482408121518-bg7b7sl9iisvto1g72030ge8e8v81dlm</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.googleusercontent.apps.482408121518-bg7b7sl9iisvto1g72030ge8e8v81dlm</string>
+			</array>
+		</dict>
+	</array>
 </dict>
 </plist>
